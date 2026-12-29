@@ -1,0 +1,127 @@
+---
+import type { NavItem } from '../../data/site';
+
+interface Props {
+  navItems: readonly NavItem[];
+  cvPdfPath: string;
+}
+
+const { navItems, cvPdfPath } = Astro.props;
+---
+
+<div class="md:hidden">
+  <button
+    type="button"
+    data-mobile-menu-button
+    aria-expanded="false"
+    aria-controls="mobile-navigation-panel"
+    aria-label="Abrir menú de navegación"
+    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-fg-muted transition-colors duration-150 hover:border-border-strong hover:text-fg"
+  >
+    <svg
+      data-icon-open
+      class="block h-[18px] w-[18px]"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <line x1="4" x2="20" y1="7" y2="7"></line>
+      <line x1="4" x2="20" y1="12" y2="12"></line>
+      <line x1="4" x2="20" y1="17" y2="17"></line>
+    </svg>
+    <svg
+      data-icon-close
+      class="hidden h-[18px] w-[18px]"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M18 6 6 18"></path>
+      <path d="m6 6 12 12"></path>
+    </svg>
+  </button>
+
+  <div
+    id="mobile-navigation-panel"
+    data-mobile-menu-panel
+    hidden
+    class="absolute top-full right-0 left-0 border-b border-border bg-surface px-6 py-4 shadow-lg"
+  >
+    <nav aria-label="Navegación móvil" class="mx-auto flex max-w-5xl flex-col gap-1">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          data-mobile-nav-link
+          class="rounded-md px-3 py-2 text-sm font-medium text-fg-muted transition-colors duration-150 hover:bg-surface-muted hover:text-fg"
+        >
+          {item.label}
+        </a>
+      ))}
+      <div class="mt-2 border-t border-border pt-3">
+        <a
+          href={cvPdfPath}
+          download
+          data-mobile-nav-link
+          class="inline-flex w-full items-center justify-center rounded-lg border border-border-strong bg-surface-muted px-3.5 py-2 font-mono text-xs font-medium text-fg transition-colors duration-150 hover:border-accent hover:text-accent"
+        >
+          Descargar CV (PDF)
+        </a>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<script>
+  const menuButton = document.querySelector<HTMLButtonElement>('[data-mobile-menu-button]');
+  const menuPanel = document.querySelector<HTMLElement>('[data-mobile-menu-panel]');
+  const openIcon = menuButton?.querySelector<SVGElement>('[data-icon-open]');
+  const closeIcon = menuButton?.querySelector<SVGElement>('[data-icon-close]');
+
+  function setMenuState(isOpen: boolean): void {
+    if (!menuButton || !menuPanel) return;
+    menuButton.setAttribute('aria-expanded', String(isOpen));
+    menuButton.setAttribute(
+      'aria-label',
+      isOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación',
+    );
+    menuPanel.hidden = !isOpen;
+    openIcon?.classList.toggle('hidden', isOpen);
+    openIcon?.classList.toggle('block', !isOpen);
+    closeIcon?.classList.toggle('hidden', !isOpen);
+    closeIcon?.classList.toggle('block', isOpen);
+  }
+
+  menuButton?.addEventListener('click', () => {
+    const isExpanded = menuButton.getAttribute('aria-expanded') === 'true';
+    setMenuState(!isExpanded);
+  });
+
+  menuPanel?.querySelectorAll<HTMLAnchorElement>('[data-mobile-nav-link]').forEach((link) => {
+    link.addEventListener('click', () => setMenuState(false));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menuButton?.getAttribute('aria-expanded') === 'true') {
+      setMenuState(false);
+      menuButton.focus();
+    }
+  });
+
+  window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
+    if (event.matches) {
+      setMenuState(false);
+    }
+  });
+</script>

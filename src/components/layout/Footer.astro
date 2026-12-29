@@ -1,0 +1,65 @@
+---
+import { siteConfig } from '../../data/site';
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="border-t border-border bg-surface/60 print:hidden">
+  <div class="mx-auto max-w-5xl px-6 py-10">
+    <div class="flex flex-col justify-between gap-8 md:flex-row md:items-start">
+      <div class="max-w-md">
+        <div class="flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-accent-dot" aria-hidden="true"></span>
+          <span class="text-sm font-semibold tracking-tight text-fg">
+            {siteConfig.brandName} · {siteConfig.fullName}
+          </span>
+        </div>
+        <p class="mt-2 text-sm text-fg-muted">
+          {siteConfig.roleSummary}. {siteConfig.location} / Remoto.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-x-8 gap-y-4 text-sm">
+        <nav aria-label="Enlaces de pie de página" class="flex flex-wrap gap-x-5 gap-y-2">
+          <a
+            href={`mailto:${siteConfig.email}`}
+            class="font-mono text-xs text-fg-muted transition-colors duration-150 hover:text-accent"
+          >
+            {siteConfig.email}
+          </a>
+          <a
+            href={siteConfig.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-fg-muted transition-colors duration-150 hover:text-fg"
+          >
+            GitHub
+          </a>
+          <a
+            href={siteConfig.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-fg-muted transition-colors duration-150 hover:text-fg"
+          >
+            LinkedIn
+          </a>
+          <a
+            href={siteConfig.cvPrintPath}
+            class="text-fg-muted transition-colors duration-150 hover:text-fg"
+          >
+            CV Web
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <div class="mt-8 flex flex-col justify-between gap-2 border-t border-border pt-6 text-xs text-fg-muted sm:flex-row sm:items-center">
+      <p>
+        © {currentYear} {siteConfig.fullName}.
+      </p>
+      <p class="font-mono text-[11px]">
+        Estático con Astro · Tipografías locales · Sin cookies ni rastreadores
+      </p>
+    </div>
+  </div>
+</footer>

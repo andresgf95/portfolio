@@ -1,25 +1,21 @@
 ---
-import '../styles/global.css';
+import { siteConfig } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<!doctype html>
-<html lang="es" class="dark">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Andrés González | Soporte Técnico IT, Sistemas y Desarrollo Web</title>
-    <meta
-      name="description"
-      content="Perfil técnico híbrido en Santiago de Compostela. Soporte técnico IT, administración Linux/Windows, redes y desarrollo web. Diagnóstico empírico y metódico."
-    />
-  </head>
-  <body class="bg-[#0B0F17] font-sans text-[#F1F5F9] antialiased">
-    <main id="main-content" class="mx-auto max-w-3xl px-6 py-16">
-      <h1 class="text-2xl font-semibold tracking-tight">Andrés González</h1>
-      <p class="mt-2 font-mono text-sm text-[#94A3B8]">
-        Perfil Técnico Híbrido · Soporte IT, Sistemas y Desarrollo Web
-      </p>
-    </main>
-  </body>
-</html>
+<BaseLayout>
+  <section aria-labelledby="hero-heading" class="mx-auto max-w-5xl px-6 py-20">
+    <p class="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 font-mono text-xs text-accent">
+      <span class="h-2 w-2 rounded-full bg-accent-dot" aria-hidden="true"></span>
+      <span>{siteConfig.availabilityBadge}</span>
+    </p>
+
+    <h1 id="hero-heading" class="mt-6 text-4xl font-bold tracking-tight text-fg sm:text-5xl">
+      Andrés González
+    </h1>
+
+    <p class="mt-3 font-mono text-sm font-medium text-accent-cyan sm:text-base">
+      {siteConfig.roleSummary}
+    </p>
+  </section>
+</BaseLayout>
