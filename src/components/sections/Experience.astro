@@ -131,17 +131,17 @@ import Card from '../ui/Card.astro';
           </h3>
 
           <Card class="mt-4 p-5">
-            <dl class="space-y-3.5">
+            <ul class="space-y-3.5">
               {profileData.languages.map((lang) => (
-                <div class="border-b border-border pb-3 last:border-b-0 last:pb-0">
+                <li class="border-b border-border pb-3 last:border-b-0 last:pb-0">
                   <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <dt class="text-sm font-semibold text-fg">{lang.language}</dt>
-                    <dd class="font-mono text-xs font-medium text-accent-cyan">{lang.level}</dd>
+                    <span class="text-sm font-semibold text-fg">{lang.language}</span>
+                    <span class="font-mono text-xs font-medium text-accent-cyan">{lang.level}</span>
                   </div>
-                  <dd class="mt-1 text-xs leading-relaxed text-fg-muted">{lang.details}</dd>
-                </div>
+                  <p class="mt-1 text-xs leading-relaxed text-fg-muted">{lang.details}</p>
+                </li>
               ))}
-            </dl>
+            </ul>
           </Card>
         </div>
       </div>

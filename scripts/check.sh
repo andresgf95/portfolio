@@ -11,7 +11,7 @@ if [[ "${1:-}" == "--fast" ]]; then
   MODE="fast"
 fi
 
-echo "==> [1/4] Checking repository hygiene (terminology & external CDN guardrails)..."
+echo "==> [1/5] Checking repository hygiene (terminology & external CDN guardrails)..."
 if grep -rnw "TIC" src/ >/dev/null 2>&1; then
   echo "ERROR: Found forbidden acronym 'TIC' in src/. Always use 'IT'." >&2
   grep -rnw "TIC" src/ >&2
@@ -23,18 +23,18 @@ if grep -rnE "fonts\.googleapis\.com|fonts\.gstatic\.com" src/ public/ >/dev/nul
   exit 1
 fi
 
-echo "==> [2/4] Running Astro & TypeScript strict checks (pnpm run check)..."
+echo "==> [2/5] Running Astro & TypeScript strict checks (pnpm run check)..."
 pnpm run check
 
-echo "==> [3/4] Running ESLint & Prettier checks (pnpm run lint && pnpm run format:check)..."
+echo "==> [3/5] Running ESLint & Prettier checks (pnpm run lint && pnpm run format:check)..."
 pnpm run lint
 pnpm run format:check
 
 if [[ "${MODE}" == "full" ]]; then
-  echo "==> [4/4] Building static production bundle (pnpm run build)..."
+  echo "==> [4/5] Building static production bundle (pnpm run build)..."
   pnpm run build
 
-  for required_artifact in "dist/index.html" "dist/cv/index.html" "dist/404.html" "dist/cv-andres-gonzalez.pdf" "dist/sitemap-index.xml" "dist/_headers"; do
+  for required_artifact in "dist/index.html" "dist/cv/index.html" "dist/404.html" "dist/cv-andres-gonzalez.pdf" "dist/robots.txt" "dist/og-default.png" "dist/sitemap-index.xml" "dist/_headers"; do
     if [[ ! -f "${required_artifact}" ]]; then
       echo "ERROR: Expected build artifact '${required_artifact}' is missing." >&2
       exit 1
@@ -46,8 +46,11 @@ if [[ "${MODE}" == "full" ]]; then
     echo "ERROR: dist/cv-andres-gonzalez.pdf size (${pdf_size} bytes) outside valid (1KB..1MB) range." >&2
     exit 1
   fi
+
+  echo "==> [5/5] Running Playwright E2E & WCAG 2.1 AA tests (pnpm run test:e2e)..."
+  pnpm run test:e2e
 else
-  echo "==> [4/4] Skipping production build in --fast mode."
+  echo "==> [4/5] Skipping production build and E2E tests in --fast mode."
 fi
 
 python3 - "${ROOT_DIR}" <<'PY'

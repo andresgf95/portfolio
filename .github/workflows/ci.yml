@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Lint, Typecheck and Build
+    name: Lint, Typecheck, Build and E2E
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -45,14 +45,8 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck and Astro Verification
-        run: pnpm run check
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
 
-      - name: Run Linters
-        run: pnpm run lint
-
-      - name: Check Formatting
-        run: pnpm run format:check
-
-      - name: Static Build and Harness Verification
+      - name: Run Full Verification Suite (Hygiene, Types, Lint, Build, E2E + WCAG AA)
         run: bash scripts/check.sh

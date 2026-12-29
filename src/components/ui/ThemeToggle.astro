@@ -67,9 +67,12 @@ const { class: className = '' } = Astro.props;
 
   function handleThemeToggle(): void {
     const root = document.documentElement;
+    root.classList.add('theme-switching');
     const nextTheme = root.classList.contains('dark') ? 'light' : 'dark';
     root.classList.toggle('dark', nextTheme === 'dark');
     root.style.colorScheme = nextTheme;
+    void root.offsetHeight;
+    root.classList.remove('theme-switching');
     try {
       localStorage.setItem('theme', nextTheme);
     } catch {

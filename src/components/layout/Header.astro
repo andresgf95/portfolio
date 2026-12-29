@@ -9,14 +9,16 @@ import MobileNav from './MobileNav.astro';
     <a
       href="/"
       class="group inline-flex items-center gap-2.5 rounded-md py-1 text-base font-semibold tracking-tight text-fg"
-      aria-label={`${siteConfig.brandName} — Inicio`}
     >
       <span
         class="h-2.5 w-2.5 rounded-full bg-accent-dot transition-transform duration-150 group-hover:scale-110"
         aria-hidden="true"
       ></span>
       <span>{siteConfig.brandName}</span>
-      <span class="hidden rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[11px] font-normal text-fg-muted sm:inline-block">
+      <span
+        aria-hidden="true"
+        class="hidden rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[11px] font-normal text-fg-muted sm:inline-block"
+      >
         IT · Dev
       </span>
     </a>
