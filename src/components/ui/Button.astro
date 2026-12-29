@@ -1,0 +1,50 @@
+---
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  variant?: 'primary' | 'secondary' | 'ghost';
+  download?: boolean;
+  external?: boolean;
+  ariaLabel?: string;
+  class?: string;
+}
+
+const {
+  href,
+  type = 'button',
+  variant = 'primary',
+  download = false,
+  external = false,
+  ariaLabel,
+  class: className = '',
+} = Astro.props;
+
+const baseClasses =
+  'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors duration-150';
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  primary:
+    'bg-[#065f46] text-white hover:bg-[#047857] dark:bg-[#10b981] dark:text-[#0b0f17] dark:hover:bg-[#34d399]',
+  secondary: 'border border-border-strong bg-surface text-fg hover:border-accent hover:text-accent',
+  ghost: 'text-fg-muted hover:bg-surface-muted hover:text-fg',
+};
+
+const classes = [baseClasses, variantClasses[variant], className];
+---
+
+{href ? (
+  <a
+    href={href}
+    download={download || undefined}
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noopener noreferrer' : undefined}
+    aria-label={ariaLabel}
+    class:list={classes}
+  >
+    <slot />
+  </a>
+) : (
+  <button type={type} aria-label={ariaLabel} class:list={classes}>
+    <slot />
+  </button>
+)}
