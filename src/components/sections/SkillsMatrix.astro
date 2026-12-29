@@ -1,0 +1,77 @@
+---
+import { technicalSkillDomains } from '../../data/skills';
+import Badge from '../ui/Badge.astro';
+import Card from '../ui/Card.astro';
+---
+
+<section
+  id="capacidades"
+  aria-labelledby="capacidades-heading"
+  class="border-b border-border py-16 sm:py-20"
+>
+  <div class="mx-auto max-w-5xl px-6">
+    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+      <div>
+        <p class="font-mono text-xs font-medium tracking-wider text-accent uppercase">
+          03 // Competencias Operativas
+        </p>
+        <h2
+          id="capacidades-heading"
+          class="mt-2 text-2xl font-bold tracking-tight text-fg sm:text-3xl"
+        >
+          Capacidades técnicas por dominio
+        </h2>
+      </div>
+      <p class="font-mono text-xs text-fg-muted">
+        Sin métricas ficticias · Aplicadas en entorno real
+      </p>
+    </div>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-3">
+      {technicalSkillDomains.map((domain) => (
+        <Card as="article" interactive class="flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <Badge variant={domain.id === 'redes-virtualizacion' ? 'cyan' : 'emerald'}>
+                {domain.code}
+              </Badge>
+            </div>
+
+            <h3 class="mt-4 text-lg font-semibold tracking-tight text-fg">{domain.area}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-fg-muted">{domain.summary}</p>
+
+            <ul
+              aria-label={`Tecnologías clave en ${domain.area}`}
+              class="mt-4 flex flex-wrap gap-1.5"
+            >
+              {domain.keyTags.map((tag) => (
+                <li class="rounded border border-border bg-surface-muted px-2 py-0.5 font-mono text-[11px] font-medium text-fg">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+
+            <ul class="mt-5 space-y-2 border-t border-border pt-4 text-sm text-fg-muted">
+              {domain.competencies.map((competency) => (
+                <li class="flex items-start gap-2 leading-relaxed">
+                  <span
+                    class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-dot"
+                    aria-hidden="true"
+                  />
+                  <span>{competency}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="mt-6 rounded-lg border border-border bg-bg/60 p-3.5">
+            <p class="font-mono text-[11px] font-semibold tracking-wide text-accent-cyan uppercase">
+              Ámbito de aplicación práctica
+            </p>
+            <p class="mt-1 text-xs leading-relaxed text-fg-muted">{domain.practicalScope}</p>
+          </div>
+        </Card>
+      ))}
+    </div>
+  </div>
+</section>
