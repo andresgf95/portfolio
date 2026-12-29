@@ -1,0 +1,404 @@
+---
+import { siteConfig } from '../../data/site';
+
+type CommandGroupName = 'Acciones rápidas' | 'Navegación' | 'Proyectos';
+
+interface CommandEntry {
+  readonly id: string;
+  readonly group: CommandGroupName;
+  readonly label: string;
+  readonly hint: string;
+  readonly action: 'navigate' | 'copy-email' | 'toggle-theme' | 'download' | 'external';
+  readonly href?: string;
+}
+
+const orderedGroups: readonly CommandGroupName[] = ['Acciones rápidas', 'Navegación', 'Proyectos'];
+
+const commands: readonly CommandEntry[] = [
+  {
+    id: 'copy-email',
+    group: 'Acciones rápidas',
+    label: `Copiar correo (${siteConfig.email})`,
+    hint: 'Portapapeles',
+    action: 'copy-email',
+  },
+  {
+    id: 'toggle-theme',
+    group: 'Acciones rápidas',
+    label: 'Alternar tema visual (Claro / Oscuro)',
+    hint: 'Tema',
+    action: 'toggle-theme',
+  },
+  {
+    id: 'download-cv',
+    group: 'Acciones rápidas',
+    label: 'Descargar Currículum Vitae (PDF)',
+    hint: 'PDF 1 pág.',
+    action: 'download',
+    href: siteConfig.cvPdfPath,
+  },
+  {
+    id: 'open-cv-web',
+    group: 'Acciones rápidas',
+    label: 'Abrir vista CV optimizada para impresión',
+    hint: '/cv',
+    action: 'navigate',
+    href: siteConfig.cvPrintPath,
+  },
+  ...siteConfig.navItems.map((item, idx) => ({
+    id: `nav-${idx}`,
+    group: 'Navegación' as const,
+    label: `Ir a ${item.label}`,
+    hint: item.href,
+    action: 'navigate' as const,
+    href: item.href,
+  })),
+  {
+    id: 'ext-github',
+    group: 'Navegación',
+    label: 'Abrir GitHub (github.com/andresgf95)',
+    hint: 'Externo ↗',
+    action: 'external',
+    href: siteConfig.githubUrl,
+  },
+  {
+    id: 'ext-linkedin',
+    group: 'Navegación',
+    label: 'Abrir LinkedIn (andres-gonzalez-fernandez)',
+    hint: 'Externo ↗',
+    action: 'external',
+    href: siteConfig.linkedinUrl,
+  },
+  {
+    id: 'proj-netwatch',
+    group: 'Proyectos',
+    label: 'Netwatch — Monitorización de Red Local',
+    hint: 'Redes & Web',
+    action: 'navigate',
+    href: '/proyectos/netwatch',
+  },
+  {
+    id: 'proj-halla',
+    group: 'Proyectos',
+    label: 'Halla — Comunidad Web de Intercambio Sostenible',
+    hint: 'Astro · SQL',
+    action: 'navigate',
+    href: '/proyectos/halla',
+  },
+  {
+    id: 'proj-loglens',
+    group: 'Proyectos',
+    label: 'LogLens y Flujos de Automatización',
+    hint: 'Bash · Logs',
+    action: 'navigate',
+    href: '/proyectos/loglens',
+  },
+  {
+    id: 'proj-chrome',
+    group: 'Proyectos',
+    label: 'Extensión en Chrome Web Store (v1.1)',
+    hint: 'Manifest V3',
+    action: 'navigate',
+    href: '/proyectos/chrome-extension',
+  },
+];
+
+let globalCmdIndex = 0;
+const groupedCommands = orderedGroups.map((groupName) => ({
+  groupName,
+  items: commands
+    .filter((cmd) => cmd.group === groupName)
+    .map((cmd) => {
+      const idx = globalCmdIndex;
+      globalCmdIndex += 1;
+      return { ...cmd, initialIndex: idx };
+    }),
+}));
+---
+
+<dialog
+  id="command-palette"
+  data-command-dialog
+  aria-label="Paleta rápida de comandos y navegación"
+  class="cmd-dialog hw-module m-auto w-[min(92vw,38rem)] border-border-strong p-0 text-fg shadow-2xl print:hidden"
+>
+  <div class="border-b border-border bg-surface-muted/80 px-4 py-3">
+    <div class="flex items-center gap-3">
+      <span
+        aria-hidden="true"
+        class="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] border border-border-strong bg-surface"
+      >
+        <span class="h-2 w-2 rounded-full bg-signal"></span>
+      </span>
+      <label for="cmd-search-input" class="sr-only">
+        Buscar sección, proyecto o acción rápida
+      </label>
+      <input
+        id="cmd-search-input"
+        data-cmd-input
+        type="text"
+        autocomplete="off"
+        placeholder="Buscar proyecto, sección o acción rápida..."
+        class="w-full bg-transparent text-sm font-medium text-fg placeholder:text-fg-muted focus:outline-none"
+      />
+      <button
+        type="button"
+        data-cmd-close
+        class="rounded-[6px] border border-border-strong bg-surface px-2 py-0.5 font-mono text-[11px] font-medium text-fg-muted transition-colors hover:border-fg hover:text-fg"
+      >
+        ESC
+      </button>
+    </div>
+  </div>
+
+  <div class="max-h-[22rem] overflow-y-auto p-2" data-cmd-list>
+    {groupedCommands.map((section) => (
+      <div
+        data-cmd-group={section.groupName}
+        class="mb-2 border-b border-border/60 pb-2 last:mb-0 last:border-b-0 last:pb-0"
+      >
+        <p
+          data-cmd-group-heading
+          class="px-3 pt-1.5 pb-1 font-mono text-[10px] font-semibold tracking-wider text-fg-muted uppercase"
+        >
+          {section.groupName}
+        </p>
+
+        <div class="space-y-0.5">
+          {section.items.map((cmd) => (
+            <button
+              type="button"
+              data-cmd-item
+              data-cmd-action={cmd.action}
+              data-cmd-href={cmd.href}
+              data-cmd-email={cmd.action === 'copy-email' ? siteConfig.email : undefined}
+              data-cmd-search={`${cmd.group} ${cmd.label} ${cmd.hint}`.toLowerCase()}
+              data-cmd-active={cmd.initialIndex === 0 ? 'true' : 'false'}
+              class="group flex w-full items-center justify-between gap-3 rounded-[9px] border border-transparent px-3 py-2 text-left text-sm transition-colors data-[cmd-active=true]:border-border data-[cmd-active=true]:bg-surface-muted"
+            >
+              <span class="flex items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  class="h-2 w-2 shrink-0 rounded-full bg-border transition-colors group-data-[cmd-active=true]:bg-signal"
+                />
+                <span class="font-medium text-fg" data-cmd-label>
+                  {cmd.label}
+                </span>
+              </span>
+              <span class="shrink-0 rounded-[6px] border border-border bg-surface px-2 py-0.5 font-mono text-[11px] text-fg-muted">
+                {cmd.hint}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    ))}
+
+    <p data-cmd-empty hidden class="px-4 py-8 text-center font-mono text-xs text-fg-muted">
+      Sin coincidencias para la búsqueda actual.
+    </p>
+  </div>
+
+  <div class="flex items-center justify-between border-t border-border bg-surface-muted/70 px-4 py-2 font-mono text-[11px] text-fg-muted">
+    <span>↑↓ seleccionar · Enter abrir · Esc cerrar</span>
+    <span data-cmd-feedback aria-live="polite" class="font-medium text-accent">
+      Agonzalez · Navegación rápida
+    </span>
+  </div>
+</dialog>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+
+  let activeIndex = 0;
+
+  function getPaletteElements() {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-command-dialog]');
+    const searchInput = dialog?.querySelector<HTMLInputElement>('[data-cmd-input]') ?? null;
+    const closeBtn = dialog?.querySelector<HTMLButtonElement>('[data-cmd-close]') ?? null;
+    const allGroups = Array.from(dialog?.querySelectorAll<HTMLElement>('[data-cmd-group]') ?? []);
+    const allItems = Array.from(
+      dialog?.querySelectorAll<HTMLButtonElement>('[data-cmd-item]') ?? [],
+    );
+    const emptyState = dialog?.querySelector<HTMLElement>('[data-cmd-empty]') ?? null;
+    const feedbackNode = dialog?.querySelector<HTMLElement>('[data-cmd-feedback]') ?? null;
+    return { dialog, searchInput, closeBtn, allGroups, allItems, emptyState, feedbackNode };
+  }
+
+  function getVisibleItems(allItems: HTMLButtonElement[]): HTMLButtonElement[] {
+    return allItems.filter((item) => !item.hidden);
+  }
+
+  function updateActiveHighlight(nextIndex: number): void {
+    const { allItems } = getPaletteElements();
+    const visible = getVisibleItems(allItems);
+    if (visible.length === 0) return;
+    activeIndex = ((nextIndex % visible.length) + visible.length) % visible.length;
+    visible.forEach((item, idx) => {
+      const isCurrent = idx === activeIndex;
+      item.setAttribute('data-cmd-active', String(isCurrent));
+      if (isCurrent) {
+        item.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  function filterCommands(query: string): void {
+    const { allGroups, allItems, emptyState } = getPaletteElements();
+    const normalized = query.trim().toLowerCase();
+    let visibleCount = 0;
+
+    allItems.forEach((item) => {
+      const searchable =
+        item.getAttribute('data-cmd-search') ?? (item.textContent ?? '').toLowerCase();
+      const matches = normalized.length === 0 || searchable.includes(normalized);
+      item.hidden = !matches;
+      item.classList.toggle('hidden', !matches);
+      item.classList.toggle('flex', matches);
+      if (matches) visibleCount += 1;
+    });
+
+    allGroups.forEach((group) => {
+      const groupItems = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-cmd-item]'));
+      const hasVisible = groupItems.some((item) => !item.hidden);
+      group.hidden = !hasVisible;
+      group.classList.toggle('hidden', !hasVisible);
+    });
+
+    if (emptyState) {
+      emptyState.hidden = visibleCount > 0;
+    }
+    updateActiveHighlight(0);
+  }
+
+  function openPalette(): void {
+    const { dialog, searchInput } = getPaletteElements();
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    if (searchInput) {
+      searchInput.value = '';
+      filterCommands('');
+      searchInput.focus();
+    }
+  }
+
+  function closePalette(): void {
+    const { dialog } = getPaletteElements();
+    if (dialog?.open) {
+      dialog.close();
+    }
+  }
+
+  async function executeItem(item: HTMLButtonElement): Promise<void> {
+    const { feedbackNode } = getPaletteElements();
+    const action = item.getAttribute('data-cmd-action');
+    const href = item.getAttribute('data-cmd-href');
+
+    if (action === 'toggle-theme') {
+      document.querySelector<HTMLButtonElement>('[data-theme-toggle]')?.click();
+      if (feedbackNode) feedbackNode.textContent = 'Tema actualizado';
+      window.setTimeout(closePalette, 180);
+      return;
+    }
+
+    if (action === 'copy-email') {
+      const email = item.getAttribute('data-cmd-email') ?? '';
+      try {
+        await navigator.clipboard.writeText(email);
+        if (feedbackNode) feedbackNode.textContent = '¡Correo copiado!';
+      } catch {
+        if (feedbackNode) feedbackNode.textContent = email;
+      }
+      window.setTimeout(() => {
+        if (feedbackNode) feedbackNode.textContent = 'Agonzalez · Navegación rápida';
+        closePalette();
+      }, 450);
+      return;
+    }
+
+    if (action === 'download' && href) {
+      closePalette();
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = '';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return;
+    }
+
+    if (action === 'external' && href) {
+      closePalette();
+      window.open(href, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    if (action === 'navigate' && href) {
+      closePalette();
+      void navigate(href);
+    }
+  }
+
+  function initCommandPalette(): void {
+    const { dialog, searchInput, closeBtn, allItems } = getPaletteElements();
+
+    document.querySelectorAll<HTMLElement>('[data-open-command-palette]').forEach((trigger) => {
+      if (trigger.dataset.cmdBound === 'true') return;
+      trigger.dataset.cmdBound = 'true';
+      trigger.addEventListener('click', openPalette);
+    });
+
+    if (!dialog || dialog.dataset.bound === 'true') return;
+    dialog.dataset.bound = 'true';
+
+    closeBtn?.addEventListener('click', closePalette);
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) {
+        closePalette();
+      }
+    });
+
+    searchInput?.addEventListener('input', () => {
+      filterCommands(searchInput.value);
+    });
+
+    allItems.forEach((item) => {
+      item.addEventListener('click', () => {
+        void executeItem(item);
+      });
+    });
+  }
+
+  document.addEventListener('keydown', (event) => {
+    const { dialog, allItems } = getPaletteElements();
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (dialog?.open) {
+        closePalette();
+      } else {
+        openPalette();
+      }
+      return;
+    }
+
+    if (!dialog?.open) return;
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      updateActiveHighlight(activeIndex + 1);
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      updateActiveHighlight(activeIndex - 1);
+    } else if (event.key === 'Enter') {
+      const visible = getVisibleItems(allItems);
+      const current = visible[activeIndex];
+      if (current) {
+        event.preventDefault();
+        void executeItem(current);
+      }
+    }
+  });
+
+  document.addEventListener('astro:page-load', initCommandPalette);
+</script>

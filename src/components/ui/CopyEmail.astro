@@ -24,7 +24,7 @@ const {
     data-label-idle={idleLabel}
     data-label-copied={copiedLabel}
     data-label-error={errorLabel}
-    class="inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface-muted px-3 py-1.5 font-mono text-xs font-semibold text-fg transition-colors duration-150 hover:border-accent hover:text-accent"
+    class="btn-tactile inline-flex items-center gap-2 border border-border-strong bg-surface px-3 py-1.5 font-mono text-xs font-medium text-fg hover:border-fg hover:bg-surface-muted/70"
   >
     <svg
       width="14"
@@ -47,42 +47,48 @@ const {
 </div>
 
 <script>
-  const copyButtons = document.querySelectorAll<HTMLButtonElement>('[data-copy-email-btn]');
+  function initCopyEmailButtons(): void {
+    const copyButtons = document.querySelectorAll<HTMLButtonElement>('[data-copy-email-btn]');
 
-  copyButtons.forEach((button) => {
-    let resetTimer: number | undefined;
+    copyButtons.forEach((button) => {
+      if (button.dataset.bound === 'true') return;
+      button.dataset.bound = 'true';
+      let resetTimer: number | undefined;
 
-    button.addEventListener('click', async () => {
-      const email = button.getAttribute('data-email') ?? '';
-      const idleText = button.getAttribute('data-label-idle') ?? 'Copiar correo';
-      const copiedText =
-        button.getAttribute('data-label-copied') ?? '¡Correo copiado al portapapeles!';
-      const errorText =
-        button.getAttribute('data-label-error') ??
-        'Error al copiar. Selecciona el correo manualmente.';
+      button.addEventListener('click', async () => {
+        const email = button.getAttribute('data-email') ?? '';
+        const idleText = button.getAttribute('data-label-idle') ?? 'Copiar correo';
+        const copiedText =
+          button.getAttribute('data-label-copied') ?? '¡Correo copiado al portapapeles!';
+        const errorText =
+          button.getAttribute('data-label-error') ??
+          'Error al copiar. Selecciona el correo manualmente.';
 
-      const labelNode = button.querySelector<HTMLElement>('[data-copy-email-label]');
-      const liveNode = button.parentElement?.querySelector<HTMLElement>('[data-copy-email-live]');
+        const labelNode = button.querySelector<HTMLElement>('[data-copy-email-label]');
+        const liveNode = button.parentElement?.querySelector<HTMLElement>('[data-copy-email-live]');
 
-      if (resetTimer !== undefined) {
-        window.clearTimeout(resetTimer);
-      }
+        if (resetTimer !== undefined) {
+          window.clearTimeout(resetTimer);
+        }
 
-      try {
-        await navigator.clipboard.writeText(email);
-        if (labelNode) labelNode.textContent = copiedText;
-        if (liveNode) liveNode.textContent = copiedText;
-        button.classList.add('border-accent', 'text-accent');
-      } catch {
-        if (labelNode) labelNode.textContent = errorText;
-        if (liveNode) liveNode.textContent = errorText;
-      }
+        try {
+          await navigator.clipboard.writeText(email);
+          if (labelNode) labelNode.textContent = copiedText;
+          if (liveNode) liveNode.textContent = copiedText;
+          button.classList.add('border-signal', 'text-accent');
+        } catch {
+          if (labelNode) labelNode.textContent = errorText;
+          if (liveNode) liveNode.textContent = errorText;
+        }
 
-      resetTimer = window.setTimeout(() => {
-        if (labelNode) labelNode.textContent = idleText;
-        if (liveNode) liveNode.textContent = '';
-        button.classList.remove('border-accent', 'text-accent');
-      }, 2000);
+        resetTimer = window.setTimeout(() => {
+          if (labelNode) labelNode.textContent = idleText;
+          if (liveNode) liveNode.textContent = '';
+          button.classList.remove('border-signal', 'text-accent');
+        }, 2000);
+      });
     });
-  });
+  }
+
+  document.addEventListener('astro:page-load', initCopyEmailButtons);
 </script>

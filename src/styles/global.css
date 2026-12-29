@@ -1,45 +1,121 @@
-@import '@fontsource/inter/latin-400.css';
-@import '@fontsource/inter/latin-600.css';
-@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/space-grotesk/latin-600.css';
+@import '@fontsource/space-grotesk/latin-700.css';
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-500.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
 @import '@fontsource/jetbrains-mono/latin-400.css';
-@import '@fontsource/jetbrains-mono/latin-600.css';
 @import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  color-scheme: light;
-  --theme-bg: #f8fafc;
-  --theme-surface: #ffffff;
-  --theme-surface-muted: #f1f5f9;
-  --theme-border: #e2e8f0;
-  --theme-border-strong: #cbd5e1;
-  --theme-fg: #0f172a;
-  --theme-fg-muted: #475569;
-  --theme-accent: #047857;
-  --theme-accent-dot: #10b981;
-  --theme-accent-cyan: #0369a1;
-}
+@layer theme {
+  :root {
+    color-scheme: light;
 
-.dark {
-  color-scheme: dark;
-  --theme-bg: #0b0f17;
-  --theme-surface: #111827;
-  --theme-surface-muted: #172033;
-  --theme-border: #1f2937;
-  --theme-border-strong: #334155;
-  --theme-fg: #f1f5f9;
-  --theme-fg-muted: #94a3b8;
-  --theme-accent: #10b981;
-  --theme-accent-dot: #10b981;
-  --theme-accent-cyan: #38bdf8;
+    --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Neo-Hardware Design System Master Tokens (Light-First Industrial & Anodized Blocks) */
+    --color-canvas-stone: #f2f1ec;
+    --color-surface-paper: #ffffff;
+    --color-surface-well: #e6e4dc;
+    --color-border-hairline: #d4d1c7;
+    --color-ink-primary: #161618;
+    --color-ink-secondary: #52525b;
+
+    --color-accent-signal: #ff4d00;
+    --color-accent-signal-hover: #e04300;
+    --color-accent-signal-tint: #fff1eb;
+    --color-accent-signal-ink: #b83300;
+
+    --color-accent-electric: #2563eb;
+    --color-accent-electric-tint: #eff6ff;
+    --color-accent-electric-ink: #1d4ed8;
+
+    --color-led-operative: #16a34a;
+
+    --color-dark-canvas: #141416;
+    --color-dark-surface: #1e1e22;
+    --color-dark-well: #101012;
+    --color-dark-border: #2e2e35;
+    --color-dark-ink-primary: #f4f4f0;
+    --color-dark-ink-secondary: #a1a1aa;
+
+    --radius-module: 14px;
+    --radius-control: 8px;
+    --radius-pill: 9999px;
+
+    /* Adaptive Surface & Contrast Aliases (Light-First Default) */
+    --theme-bg: var(--color-canvas-stone);
+    --theme-surface: var(--color-surface-paper);
+    --theme-surface-muted: var(--color-surface-well);
+    --theme-border: var(--color-border-hairline);
+    --theme-border-strong: #b4b0a3;
+    --theme-fg: var(--color-ink-primary);
+    --theme-fg-muted: var(--color-ink-secondary);
+    --theme-accent: var(--color-accent-signal-ink);
+    --theme-accent-dot: var(--color-accent-signal);
+    --theme-accent-cyan: var(--color-accent-electric-ink);
+    --theme-bevel-shadow: var(--color-ink-primary);
+    --theme-dot-pattern: rgba(22, 22, 24, 0.08);
+    --theme-spotlight: rgba(255, 77, 0, 0.05);
+    --theme-spotlight-border: rgba(22, 22, 24, 0.28);
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    /* Adaptive Surface & Contrast Aliases (Anodized Graphite Dark Mode) */
+    --theme-bg: var(--color-dark-canvas);
+    --theme-surface: var(--color-dark-surface);
+    --theme-surface-muted: var(--color-dark-well);
+    --theme-border: var(--color-dark-border);
+    --theme-border-strong: #44444e;
+    --theme-fg: var(--color-dark-ink-primary);
+    --theme-fg-muted: var(--color-dark-ink-secondary);
+    --theme-accent: #ff6b2b;
+    --theme-accent-dot: var(--color-accent-signal);
+    --theme-accent-cyan: #60a5fa;
+    --theme-bevel-shadow: #09090b;
+    --theme-dot-pattern: rgba(244, 244, 240, 0.07);
+    --theme-spotlight: rgba(255, 77, 0, 0.08);
+    --theme-spotlight-border: rgba(255, 107, 43, 0.42);
+  }
 }
 
 @theme {
-  --font-sans:
-    'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 
+  /* Canonical Neo-Hardware Tokens */
+  --color-canvas-stone: var(--color-canvas-stone);
+  --color-surface-paper: var(--color-surface-paper);
+  --color-surface-well: var(--color-surface-well);
+  --color-border-hairline: var(--color-border-hairline);
+  --color-ink-primary: var(--color-ink-primary);
+  --color-ink-secondary: var(--color-ink-secondary);
+
+  --color-signal: var(--color-accent-signal);
+  --color-signal-hover: var(--color-accent-signal-hover);
+  --color-signal-tint: var(--color-accent-signal-tint);
+  --color-signal-ink: var(--color-accent-signal-ink);
+
+  --color-electric: var(--color-accent-electric);
+  --color-electric-tint: var(--color-accent-electric-tint);
+  --color-electric-ink: var(--color-accent-electric-ink);
+
+  --color-led: var(--color-led-operative);
+
+  --color-dark-canvas: var(--color-dark-canvas);
+  --color-dark-surface: var(--color-dark-surface);
+  --color-dark-well: var(--color-dark-well);
+  --color-dark-border: var(--color-dark-border);
+  --color-dark-ink-primary: var(--color-dark-ink-primary);
+  --color-dark-ink-secondary: var(--color-dark-ink-secondary);
+
+  /* Theme-Adaptive Semantic Aliases */
   --color-bg: var(--theme-bg);
   --color-surface: var(--theme-surface);
   --color-surface-muted: var(--theme-surface-muted);
@@ -72,6 +148,16 @@
     min-height: 100dvh;
     background-color: var(--theme-bg);
     color: var(--theme-fg);
+    position: relative;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
   }
 
   [id] {
@@ -79,14 +165,167 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--theme-accent);
+    outline: 2px solid var(--color-accent-signal);
     outline-offset: 2px;
   }
 
   ::selection {
-    background-color: color-mix(in srgb, var(--theme-accent-dot) 25%, transparent);
+    background-color: color-mix(in srgb, var(--color-accent-signal) 24%, transparent);
     color: var(--theme-fg);
   }
+}
+
+/* Patrón de matriz industrial táctil (Nothing / Braun dot-matrix) */
+.bg-dot-matrix {
+  background-image: radial-gradient(var(--theme-dot-pattern) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-dot-matrix-dark {
+  background-image: radial-gradient(rgba(244, 244, 240, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Chasis modular industrial con biselado de precisión */
+.hw-module {
+  border-radius: var(--radius-module);
+  border: 1px solid var(--theme-border);
+  background-color: var(--theme-surface);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.5) inset,
+    0 1px 2px rgba(22, 22, 24, 0.05);
+}
+
+.dark .hw-module {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.hw-well {
+  border-radius: var(--radius-control);
+  border: 1px solid var(--theme-border);
+  background-color: var(--theme-surface-muted);
+  box-shadow: inset 0 1px 2px rgba(22, 22, 24, 0.06);
+}
+
+.dark .hw-well {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* Comportamiento mecánico para pulsadores táctiles */
+.btn-tactile {
+  border-radius: var(--radius-control);
+  box-shadow: 0 2px 0 var(--theme-bevel-shadow);
+  transition:
+    transform 60ms ease,
+    box-shadow 60ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.btn-tactile:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--theme-bevel-shadow);
+}
+
+.btn-tactile-signal {
+  border-radius: var(--radius-control);
+  background-color: var(--color-accent-signal);
+  color: #161618;
+  border: 1px solid #c93b00;
+  box-shadow: 0 2px 0 #9e2d00;
+  transition:
+    transform 60ms ease,
+    box-shadow 60ms ease,
+    background-color 140ms ease;
+}
+
+.btn-tactile-signal:hover {
+  background-color: var(--color-accent-signal-hover);
+}
+
+.btn-tactile-signal:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 #9e2d00;
+}
+
+/* Esquinas técnicas reforzadas en Naranja Señal (para retrato y módulos destacados) */
+.hw-corner-frame,
+.cad-frame {
+  position: relative;
+}
+
+.hw-corner-frame::before,
+.hw-corner-frame::after,
+.cad-frame::before,
+.cad-frame::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+
+.hw-corner-frame::before,
+.cad-frame::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--color-accent-signal);
+  border-left: 2px solid var(--color-accent-signal);
+  border-top-left-radius: 3px;
+}
+
+.hw-corner-frame::after,
+.cad-frame::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--color-accent-signal);
+  border-right: 2px solid var(--color-accent-signal);
+  border-bottom-right-radius: 3px;
+}
+
+/* Tarjeta interactiva limpia (compatibilidad progresiva Fase A -> C) */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-module);
+  background-color: var(--theme-surface);
+  border: 1px solid var(--theme-border);
+  transition:
+    border-color 160ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 160ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.spotlight-card:hover {
+  border-color: var(--theme-spotlight-border);
+  box-shadow: 0 10px 24px -14px rgba(22, 22, 24, 0.22);
+}
+
+/* Micro-LED verde industrial (uso exclusivo disponibilidad y estado online) */
+@keyframes led-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  75%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.led-pulse,
+.beacon-ring {
+  animation: led-pulse 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Fondos de modales nativos (Paleta Ctrl+K y Quick-View Drawer) */
+dialog.cmd-dialog::backdrop,
+dialog.hw-drawer::backdrop {
+  background: rgba(20, 20, 22, 0.64);
+  backdrop-filter: blur(4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -97,6 +336,17 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .led-pulse,
+  .beacon-ring {
+    animation: none !important;
+    display: none !important;
+  }
+
+  .btn-tactile:active,
+  .btn-tactile-signal:active {
+    transform: none !important;
   }
 }
 
@@ -114,5 +364,6 @@ html.theme-switching *::after {
     color: #000000 !important;
     color-scheme: light !important;
     min-height: auto !important;
+    background-image: none !important;
   }
 }

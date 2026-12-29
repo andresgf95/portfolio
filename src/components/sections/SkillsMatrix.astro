@@ -1,43 +1,43 @@
 ---
 import { technicalSkillDomains } from '../../data/skills';
 import Badge from '../ui/Badge.astro';
-import Card from '../ui/Card.astro';
 ---
 
 <section
   id="capacidades"
   aria-labelledby="capacidades-heading"
-  class="border-b border-border py-16 sm:py-20"
+  class="border-b border-border py-14 sm:py-18"
 >
-  <div class="mx-auto max-w-5xl px-6">
+  <div class="mx-auto max-w-6xl px-5 sm:px-6">
     <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
       <div>
         <p class="font-mono text-xs font-medium tracking-wider text-accent uppercase">
-          03 // Competencias Operativas
+          Competencias aplicadas
         </p>
         <h2
           id="capacidades-heading"
-          class="mt-2 text-2xl font-bold tracking-tight text-fg sm:text-3xl"
+          class="mt-1.5 font-display text-2xl font-bold tracking-tight text-fg sm:text-3xl"
         >
           Capacidades técnicas por dominio
         </h2>
       </div>
       <p class="font-mono text-xs text-fg-muted">
-        Sin métricas ficticias · Aplicadas en entorno real
+        Sin barras porcentuales · Verificadas en práctica diaria
       </p>
     </div>
 
-    <div class="mt-8 grid gap-6 lg:grid-cols-3">
-      {technicalSkillDomains.map((domain) => (
-        <Card as="article" interactive class="flex flex-col justify-between">
+    <div class="mt-8 grid gap-5 lg:grid-cols-3">
+      {technicalSkillDomains.map((domain, idx) => (
+        <article class="hw-module flex flex-col justify-between p-5 sm:p-6">
           <div>
-            <div class="flex items-center justify-between gap-2">
-              <Badge variant={domain.id === 'redes-virtualizacion' ? 'cyan' : 'emerald'}>
+            <div class="flex items-center justify-between gap-2 border-b border-border pb-3">
+              <span class="font-mono text-xs font-semibold text-fg-muted">0{idx + 1}</span>
+              <Badge variant={domain.id === 'redes-virtualizacion' ? 'electric' : 'signal'}>
                 {domain.code}
               </Badge>
             </div>
 
-            <h3 class="mt-4 text-lg font-semibold tracking-tight text-fg">{domain.area}</h3>
+            <h3 class="mt-4 font-display text-lg font-bold text-fg">{domain.area}</h3>
             <p class="mt-1.5 text-sm leading-relaxed text-fg-muted">{domain.summary}</p>
 
             <ul
@@ -45,32 +45,29 @@ import Card from '../ui/Card.astro';
               class="mt-4 flex flex-wrap gap-1.5"
             >
               {domain.keyTags.map((tag) => (
-                <li class="rounded border border-border bg-surface-muted px-2 py-0.5 font-mono text-[11px] font-medium text-fg">
+                <li class="rounded-[6px] border border-border bg-surface-muted/75 px-2.5 py-1 font-mono text-[11px] font-medium text-fg">
                   {tag}
                 </li>
               ))}
             </ul>
 
-            <ul class="mt-5 space-y-2 border-t border-border pt-4 text-sm text-fg-muted">
-              {domain.competencies.map((competency) => (
+            <ul class="mt-4 space-y-2 border-t border-border pt-3.5 text-xs text-fg-muted">
+              {domain.compactBullets.map((bullet) => (
                 <li class="flex items-start gap-2 leading-relaxed">
                   <span
-                    class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-dot"
+                    class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-signal"
                     aria-hidden="true"
                   />
-                  <span>{competency}</span>
+                  <span>{bullet}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div class="mt-6 rounded-lg border border-border bg-bg/60 p-3.5">
-            <p class="font-mono text-[11px] font-semibold tracking-wide text-accent-cyan uppercase">
-              Ámbito de aplicación práctica
-            </p>
-            <p class="mt-1 text-xs leading-relaxed text-fg-muted">{domain.practicalScope}</p>
-          </div>
-        </Card>
+          <p class="mt-4 border-t border-border pt-3 font-mono text-[11px] leading-relaxed text-fg-muted">
+            {domain.practicalScope}
+          </p>
+        </article>
       ))}
     </div>
   </div>

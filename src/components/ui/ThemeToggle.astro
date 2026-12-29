@@ -9,9 +9,9 @@ const { class: className = '' } = Astro.props;
 <button
   type="button"
   data-theme-toggle
-  aria-label="Cambiar entre modo oscuro y modo claro"
+  aria-label="Cambiar entre modo claro y modo oscuro"
   class:list={[
-    'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-fg-muted transition-colors duration-150 hover:border-border-strong hover:text-fg',
+    'inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-border bg-surface text-fg-muted transition-colors duration-150 hover:border-border-strong hover:text-fg',
     className,
   ]}
 >
@@ -54,6 +54,8 @@ const { class: className = '' } = Astro.props;
 </button>
 
 <script>
+  const THEME_STORAGE_KEY = 'agonzalez-theme-v2';
+
   function syncThemeButtons(): void {
     const isDark = document.documentElement.classList.contains('dark');
     const label = isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
@@ -71,19 +73,28 @@ const { class: className = '' } = Astro.props;
     const nextTheme = root.classList.contains('dark') ? 'light' : 'dark';
     root.classList.toggle('dark', nextTheme === 'dark');
     root.style.colorScheme = nextTheme;
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', nextTheme === 'dark' ? '#141416' : '#F2F1EC');
+    }
     void root.offsetHeight;
     root.classList.remove('theme-switching');
     try {
-      localStorage.setItem('theme', nextTheme);
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
     } catch {
       // Ignore storage access errors in strict privacy contexts
     }
     syncThemeButtons();
   }
 
-  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
-    button.addEventListener('click', handleThemeToggle);
-  });
+  function initThemeToggles(): void {
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+      if (button.dataset.bound === 'true') return;
+      button.dataset.bound = 'true';
+      button.addEventListener('click', handleThemeToggle);
+    });
+    syncThemeButtons();
+  }
 
-  syncThemeButtons();
+  document.addEventListener('astro:page-load', initThemeToggles);
 </script>

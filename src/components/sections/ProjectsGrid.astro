@@ -1,10 +1,15 @@
 ---
 import { getCollection } from 'astro:content';
 import Badge from '../ui/Badge.astro';
-import Card from '../ui/Card.astro';
+import QuickViewDrawer from '../ui/QuickViewDrawer.astro';
 
 const allProjects = await getCollection('projects', ({ data }) => data.featured);
 const projects = [...allProjects].sort((a, b) => a.data.order - b.data.order);
+
+const netwatch = projects.find((p) => p.id === 'netwatch');
+const loglens = projects.find((p) => p.id === 'loglens');
+const halla = projects.find((p) => p.id === 'halla');
+const chromeExt = projects.find((p) => p.id === 'chrome-extension');
 
 const filterCategories = [
   { id: 'all', label: 'Todos', count: projects.length },
@@ -24,22 +29,143 @@ const filterCategories = [
     count: projects.filter((p) => p.data.filterGroup === 'automatizacion').length,
   },
 ] as const;
+
+const netwatchNodes = [
+  {
+    id: 'gateway.lan',
+    ip: '192.168.1.1',
+    status: 'ONLINE',
+    ping: '0.41 ms',
+    icmp: '4/4 recibidos (0% pérdida)',
+    ports: '53 (DNS), 80, 443',
+    role: 'Router / Gateway DHCP local',
+  },
+  {
+    id: 'fedora-ws',
+    ip: '192.168.1.100',
+    status: 'ONLINE',
+    ping: '0.82 ms',
+    icmp: '4/4 recibidos (0% pérdida)',
+    ports: '22 (SSH), 4321 (Astro)',
+    role: 'Estación Fedora Workstation',
+  },
+  {
+    id: 'debian-lab',
+    ip: '192.168.1.120',
+    status: 'ONLINE',
+    ping: '1.14 ms',
+    icmp: '4/4 recibidos (0% pérdida)',
+    ports: '22 (SSH), 80, 5432 (SQL)',
+    role: 'VM VirtualBox · Debian 13 Server',
+  },
+  {
+    id: 'printer-01',
+    ip: '192.168.1.210',
+    status: 'WARN · LATENCIA',
+    ping: '18.6 ms',
+    icmp: '4/4 recibidos (cola activa)',
+    ports: '631 (IPP), 9100 (RAW)',
+    role: 'Impresora de red de oficina',
+  },
+] as const;
+
+const loglensTraces = [
+  {
+    level: 'INFO',
+    time: '09:14:02',
+    source: 'systemd[1]',
+    msg: 'Started NetworkManager-dispatcher.service on enp3s0.',
+  },
+  {
+    level: 'WARN',
+    time: '09:14:19',
+    source: 'dhcpd[842]',
+    msg: 'ICMP echo timeout on 192.168.1.210 before lease renewal.',
+  },
+  {
+    level: 'ERROR',
+    time: '09:14:27',
+    source: 'cupsd[1104]',
+    msg: 'IPP connection refused on printer-01:631 (spool retry 1/3).',
+  },
+  {
+    level: 'INFO',
+    time: '09:14:35',
+    source: 'sshd[1490]',
+    msg: 'Accepted publickey for andres from 192.168.1.100 port 51422.',
+  },
+  {
+    level: 'WARN',
+    time: '09:14:48',
+    source: 'dockerd[972]',
+    msg: 'Container db-test memory usage reached 82% of local limit.',
+  },
+  {
+    level: 'ERROR',
+    time: '09:15:03',
+    source: 'nginx[1820]',
+    msg: 'Upstream timeout reading response header from 127.0.0.1:8080.',
+  },
+] as const;
+
+const hallaSampleListings = [
+  {
+    id: 'monitor-ips',
+    kind: 'donacion',
+    kindLabel: 'Donación',
+    title: 'Monitor IPS 24" HDMI/VGA',
+    zone: 'Santiago · Ensanche',
+    state: 'Disponible',
+  },
+  {
+    id: 'lote-cat6',
+    kind: 'donacion',
+    kindLabel: 'Donación',
+    title: 'Lote latiguillos Ethernet Cat6',
+    zone: 'Milladoiro',
+    state: 'Disponible',
+  },
+  {
+    id: 'teclado-iso',
+    kind: 'solicitud',
+    kindLabel: 'Solicitud',
+    title: 'Teclado USB español para estudio',
+    zone: 'Santiago · Campus',
+    state: 'Búsqueda activa',
+  },
+] as const;
+
+const chromePopupSwitches = [
+  {
+    id: 'context-action',
+    label: 'Acción contextual en pestaña',
+    detail: 'Ejecución bajo demanda sin recargar DOM',
+    defaultOn: true,
+  },
+  {
+    id: 'minimal-perms',
+    label: 'Permisos acotados (activeTab)',
+    detail: 'Sin lectura persistente en segundo plano',
+    defaultOn: true,
+  },
+] as const;
 ---
 
 <section
   id="proyectos"
   aria-labelledby="proyectos-heading"
-  class="border-b border-border py-16 sm:py-20"
+  class="border-b border-border py-14 sm:py-18"
 >
-  <div class="mx-auto max-w-5xl px-6">
-    <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+  <div class="mx-auto max-w-6xl px-5 sm:px-6">
+    <!-- Cabecera y filtro táctil por categoría -->
+    <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
       <div>
         <p class="font-mono text-xs font-medium tracking-wider text-accent-cyan uppercase">
-          04 // Casos de Estudio
+          Ingeniería aplicada y demos funcionales
         </p>
         <h2
           id="proyectos-heading"
-          class="mt-2 text-2xl font-bold tracking-tight text-fg sm:text-3xl"
+          class="mt-1.5 font-display text-2xl font-bold tracking-tight text-fg sm:text-3xl"
         >
           Proyectos técnicos demostrables
         </h2>
@@ -48,7 +174,7 @@ const filterCategories = [
       <div
         role="group"
         aria-label="Filtrar proyectos por categoría técnica"
-        class="flex flex-wrap gap-2"
+        class="hw-well flex flex-wrap gap-1 p-1"
       >
         {filterCategories.map((category, index) => (
           <button
@@ -56,14 +182,14 @@ const filterCategories = [
             data-project-filter={category.id}
             aria-pressed={index === 0 ? 'true' : 'false'}
             class:list={[
-              'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs font-medium transition-colors duration-150',
+              'inline-flex items-center gap-1.5 rounded-[6px] border px-3 py-1.5 font-mono text-xs font-medium transition-colors duration-150',
               index === 0
-                ? 'border-accent bg-accent-dot/15 text-accent'
-                : 'border-border bg-surface text-fg-muted hover:border-border-strong hover:text-fg',
+                ? 'border-border-strong bg-surface text-fg shadow-2xs'
+                : 'border-transparent bg-transparent text-fg-muted hover:text-fg',
             ]}
           >
             <span>{category.label}</span>
-            <span>({category.count})</span>
+            <span class="text-fg-muted">({category.count})</span>
           </button>
         ))}
       </div>
@@ -73,151 +199,720 @@ const filterCategories = [
       Mostrando {projects.length} proyectos
     </p>
 
-    <div class="mt-8 grid gap-6 md:grid-cols-2">
-      {projects.map((project) => (
-        <div data-project-card data-filter-group={project.data.filterGroup} class="flex">
-          <Card as="article" interactive class="flex w-full flex-col justify-between">
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <Badge variant={project.data.filterGroup === 'sistemas-redes' ? 'cyan' : 'emerald'}>
-                  {project.data.category}
-                </Badge>
-                <span class="font-mono text-[11px] text-fg-muted">{project.data.status}</span>
+    <!-- Bento Grid Asimétrico Calibrado (7/5 + 5/7) con 4 micro-vistas interactivas -->
+    <div class="mt-8 grid gap-6 lg:grid-cols-12">
+      <!-- MÓDULO 1 (7 cols): NETWATCH + CONSOLA INTERACTIVA 4 NODOS LAN -->
+      {netwatch && (
+        <article
+          data-project-card
+          data-filter-group={netwatch.data.filterGroup}
+          class="hw-module hw-corner-frame flex flex-col justify-between p-6 lg:col-span-7"
+        >
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <Badge variant="electric">{netwatch.data.category}</Badge>
+                <Badge variant="neutral">{netwatch.data.status}</Badge>
               </div>
-
-              <h3 class="mt-4 text-xl font-semibold tracking-tight text-fg">
+              {netwatch.data.githubUrl && (
                 <a
-                  href={`/proyectos/${project.id}`}
-                  class="transition-colors duration-150 hover:text-accent"
+                  href={netwatch.data.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-mono text-xs font-medium text-fg-muted transition-colors hover:text-fg"
                 >
-                  {project.data.title}
+                  GitHub ↗
                 </a>
-              </h3>
-
-              <dl class="mt-4 space-y-3 text-sm">
-                <div>
-                  <dt class="font-mono text-[11px] font-semibold tracking-wide text-fg uppercase">
-                    Problema
-                  </dt>
-                  <dd class="mt-0.5 leading-relaxed text-fg-muted">{project.data.problem}</dd>
-                </div>
-                <div>
-                  <dt class="font-mono text-[11px] font-semibold tracking-wide text-accent uppercase">
-                    Solución
-                  </dt>
-                  <dd class="mt-0.5 leading-relaxed text-fg-muted">{project.data.solution}</dd>
-                </div>
-              </dl>
-
-              <div class="mt-4 border-t border-border pt-3.5">
-                <p class="font-mono text-[11px] font-semibold tracking-wide text-accent-cyan uppercase">
-                  Qué demuestra
-                </p>
-                <ul class="mt-1.5 space-y-1.5 text-xs leading-relaxed text-fg-muted">
-                  {project.data.demonstrates.map((item) => (
-                    <li class="flex items-start gap-2">
-                      <span
-                        class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-dot"
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              )}
             </div>
 
-            <div class="mt-6 border-t border-border pt-4">
-              <ul
-                aria-label={`Stack tecnológico de ${project.data.title}`}
-                class="flex flex-wrap gap-1.5"
+            <h3 class="mt-3 font-display text-xl font-bold text-fg sm:text-2xl">
+              <a href={`/proyectos/${netwatch.id}`} class="transition-colors hover:text-accent">
+                {netwatch.data.title}
+              </a>
+            </h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-fg-muted">{netwatch.data.description}</p>
+
+            <!-- Micro-Demo Viva #1: Consola Interactiva de 4 Nodos LAN -->
+            <div
+              data-project-preview="netwatch"
+              aria-label="Micro-demo interactiva de sondeo de red local Netwatch"
+              class="mt-5 overflow-hidden rounded-[12px] border border-dark-border bg-dark-canvas p-4 text-dark-ink-primary"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dark-border pb-3">
+                <div class="flex items-center gap-2">
+                  <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                    <span class="led-pulse absolute inline-flex h-full w-full rounded-full bg-led"></span>
+                    <span class="relative inline-flex h-2 w-2 rounded-full bg-led"></span>
+                  </span>
+                  <span class="font-mono text-xs font-medium text-dark-ink-primary">
+                    Sondeo LAN activo · Inspección ICMP y sockets
+                  </span>
+                </div>
+                <span class="font-mono text-[11px] text-dark-ink-secondary">192.168.1.0/24</span>
+              </div>
+
+              <!-- Botonera de 4 nodos LAN -->
+              <div
+                role="tablist"
+                aria-label="Nodos de red local en Netwatch"
+                class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"
               >
-                {project.data.stack.map((tech) => (
-                  <li class="rounded border border-border bg-surface-muted px-2 py-0.5 font-mono text-[11px] text-fg">
-                    {tech}
+                {netwatchNodes.map((node, idx) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === 1 ? 'true' : 'false'}
+                    data-netwatch-node={node.id}
+                    data-nw-ip={node.ip}
+                    data-nw-status={node.status}
+                    data-nw-ping={node.ping}
+                    data-nw-icmp={node.icmp}
+                    data-nw-ports={node.ports}
+                    data-nw-role={node.role}
+                    class:list={[
+                      'flex items-center justify-between gap-1.5 rounded-[8px] border px-2.5 py-2 text-left font-mono text-xs transition-colors',
+                      idx === 1
+                        ? 'border-signal bg-dark-surface text-dark-ink-primary'
+                        : 'border-dark-border bg-dark-well text-dark-ink-secondary hover:border-dark-ink-secondary hover:text-dark-ink-primary',
+                    ]}
+                  >
+                    <span class="font-medium">{node.id}</span>
+                    <span
+                      aria-hidden="true"
+                      class:list={[
+                        'h-2 w-2 shrink-0 rounded-full',
+                        node.status.startsWith('ONLINE') ? 'bg-led' : 'bg-signal',
+                      ]}
+                    />
+                  </button>
+                ))}
+              </div>
+
+              <!-- Display de telemetría del nodo activo -->
+              <div
+                data-netwatch-readout
+                aria-live="polite"
+                class="mt-3 grid gap-3 rounded-[9px] border border-dark-border bg-dark-well p-3.5 font-mono text-xs sm:grid-cols-2"
+              >
+                <div>
+                  <span class="block text-[10px] text-dark-ink-secondary uppercase">
+                    Dirección IP & Rol
+                  </span>
+                  <span data-nw-out-ip class="mt-0.5 block font-medium text-dark-ink-primary">
+                    192.168.1.100
+                  </span>
+                  <span data-nw-out-role class="mt-0.5 block text-[11px] text-dark-ink-secondary">
+                    Estación Fedora Workstation
+                  </span>
+                </div>
+                <div>
+                  <span class="block text-[10px] text-dark-ink-secondary uppercase">
+                    Estado & Latencia
+                  </span>
+                  <span
+                    data-nw-out-status
+                    class="mt-0.5 inline-flex items-center gap-1.5 font-medium text-dark-ink-primary"
+                  >
+                    ONLINE
+                  </span>
+                  <span class="mt-0.5 block text-[11px] text-dark-ink-secondary">
+                    <span data-nw-out-ping class="font-medium text-dark-ink-primary">
+                      0.82 ms
+                    </span>
+                    {' · '}
+                    <span data-nw-out-icmp>4/4 recibidos (0% pérdida)</span>
+                  </span>
+                </div>
+                <div class="border-t border-dark-border pt-2.5 sm:col-span-2">
+                  <span class="block text-[10px] text-dark-ink-secondary uppercase">
+                    Sockets abiertos detectados
+                  </span>
+                  <span data-nw-out-ports class="mt-0.5 block font-medium text-dark-ink-primary">
+                    22 (SSH), 4321 (Astro)
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 border-t border-border pt-4">
+            <ul aria-label={`Stack de ${netwatch.data.title}`} class="flex flex-wrap gap-1.5">
+              {netwatch.data.stack.map((tech) => (
+                <li class="rounded-[6px] border border-border bg-surface-muted/80 px-2.5 py-0.5 font-mono text-[11px] font-medium text-fg">
+                  {tech}
+                </li>
+              ))}
+            </ul>
+
+            <div class="mt-4 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                data-open-quickview={netwatch.id}
+                class="btn-tactile inline-flex items-center gap-1.5 border border-border-strong bg-surface px-3 py-1.5 font-mono text-xs font-medium text-fg hover:border-fg"
+              >
+                <span>Vista rápida</span>
+              </button>
+              <a
+                href={`/proyectos/${netwatch.id}`}
+                aria-label={`Ver caso completo de ${netwatch.data.title}`}
+                class="btn-tactile-signal inline-flex items-center gap-1.5 px-3.5 py-1.5 font-mono text-xs font-semibold"
+              >
+                <span>Caso completo</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      )}
+
+      <!-- MÓDULO 2 (5 cols): HALLA + MINI-VISTA INTERACTIVA DE TABLÓN COMUNITARIO -->
+      {halla && (
+        <article
+          data-project-card
+          data-filter-group={halla.data.filterGroup}
+          class="hw-module flex flex-col justify-between p-6 lg:col-span-5"
+        >
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <Badge variant="electric">{halla.data.category}</Badge>
+              <span class="rounded-[5px] border border-border bg-surface-muted px-2 py-0.5 font-mono text-[11px] font-medium text-fg">
+                Astro · SQL
+              </span>
+            </div>
+
+            <h3 class="mt-3 font-display text-xl font-bold text-fg">
+              <a href={`/proyectos/${halla.id}`} class="transition-colors hover:text-accent">
+                {halla.data.title}
+              </a>
+            </h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-fg-muted">{halla.data.description}</p>
+
+            <!-- Mini-Vista Interactiva #3: Selector Rápido de Artículos/Categoría Comunitaria (compatible con captura futura) -->
+            <div
+              data-project-preview="halla"
+              aria-label="Vista previa interactiva de artículos comunitarios en Halla"
+              class="mt-5 rounded-[12px] border border-border bg-surface-muted/65 p-3.5"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+                <span class="font-mono text-[11px] font-medium text-fg">
+                  Tablón local · Filtro rápido
+                </span>
+                <div
+                  role="group"
+                  aria-label="Filtrar publicaciones comunitarias en Halla"
+                  class="inline-flex gap-1 rounded-[6px] border border-border bg-surface p-0.5"
+                >
+                  {(
+                    [
+                      { id: 'all', label: 'Todos' },
+                      { id: 'donacion', label: 'Donación' },
+                      { id: 'solicitud', label: 'Solicitud' },
+                    ] as const
+                  ).map((tab, idx) => (
+                    <button
+                      type="button"
+                      data-halla-filter={tab.id}
+                      aria-pressed={idx === 0 ? 'true' : 'false'}
+                      class:list={[
+                        'rounded-[4px] px-2 py-0.5 font-mono text-[11px] font-medium transition-colors',
+                        idx === 0 ? 'bg-signal text-[#161618]' : 'text-fg-muted hover:text-fg',
+                      ]}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <ul data-halla-list class="mt-2.5 space-y-1.5">
+                {hallaSampleListings.map((item) => (
+                  <li
+                    data-halla-item={item.kind}
+                    class="flex items-center justify-between gap-2 rounded-[8px] border border-border bg-surface px-3 py-2 text-xs"
+                  >
+                    <div>
+                      <p class="font-semibold text-fg">{item.title}</p>
+                      <p class="font-mono text-[10px] text-fg-muted">{item.zone}</p>
+                    </div>
+                    <span
+                      class:list={[
+                        'shrink-0 rounded-[5px] border px-2 py-0.5 font-mono text-[10px] font-medium',
+                        item.kind === 'donacion'
+                          ? 'border-accent-cyan/30 bg-electric-tint text-accent-cyan dark:bg-electric/15'
+                          : 'border-accent/35 bg-signal-tint text-accent dark:bg-signal/15',
+                      ]}
+                    >
+                      {item.kindLabel} · {item.state}
+                    </span>
                   </li>
                 ))}
               </ul>
 
-              <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <a
-                  href={`/proyectos/${project.id}`}
-                  aria-label={`Ver caso de estudio completo de ${project.data.title}`}
-                  class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent transition-colors duration-150 hover:underline"
-                >
-                  <span>Ver caso de estudio</span>
-                  <span aria-hidden="true">→</span>
-                </a>
+              <p
+                data-halla-status
+                aria-live="polite"
+                class="mt-2.5 font-mono text-[11px] text-fg-muted"
+              >
+                Mostrando 3 publicaciones activas · Intercambio sin comisiones
+              </p>
+            </div>
+          </div>
 
-                {project.data.githubUrl && (
-                  <a
-                    href={project.data.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Ver repositorio en GitHub de ${project.data.title}`}
-                    class="inline-flex items-center gap-1.5 font-mono text-xs text-fg-muted transition-colors duration-150 hover:text-fg"
+          <div class="mt-5 border-t border-border pt-4">
+            <ul aria-label={`Stack de ${halla.data.title}`} class="flex flex-wrap gap-1.5">
+              {halla.data.stack.map((tech) => (
+                <li class="rounded-[6px] border border-border bg-surface-muted/80 px-2.5 py-0.5 font-mono text-[11px] font-medium text-fg">
+                  {tech}
+                </li>
+              ))}
+            </ul>
+
+            <div class="mt-4 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                data-open-quickview={halla.id}
+                class="btn-tactile inline-flex items-center gap-1.5 border border-border-strong bg-surface px-3 py-1.5 font-mono text-xs font-medium text-fg hover:border-fg"
+              >
+                <span>Vista rápida</span>
+              </button>
+              <a
+                href={`/proyectos/${halla.id}`}
+                aria-label={`Ver caso completo de ${halla.data.title}`}
+                class="inline-flex items-center gap-1.5 px-2 py-1.5 font-mono text-xs font-semibold text-accent hover:underline"
+              >
+                <span>Caso completo</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      )}
+
+      <!-- MÓDULO 3 (5 cols): EXTENSIÓN EN CHROME WEB STORE + MINI-POPUP INTERACTIVO V1.1 -->
+      {chromeExt && (
+        <article
+          data-project-card
+          data-filter-group={chromeExt.data.filterGroup}
+          class="hw-module flex flex-col justify-between p-6 lg:col-span-5"
+        >
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <Badge variant="electric">{chromeExt.data.category}</Badge>
+              <span class="rounded-[5px] border border-border bg-surface-muted px-2 py-0.5 font-mono text-[11px] font-medium text-fg">
+                Store v1.0 → v1.1
+              </span>
+            </div>
+
+            <h3 class="mt-3 font-display text-xl font-bold text-fg">
+              <a href={`/proyectos/${chromeExt.id}`} class="transition-colors hover:text-accent">
+                {chromeExt.data.title}
+              </a>
+            </h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-fg-muted">{chromeExt.data.description}</p>
+
+            <!-- Mini-Vista Interactiva #4: Mini-Popup Manifest V3 v1.1 con Toggles (compatible con captura futura) -->
+            <div
+              data-project-preview="chrome-extension"
+              aria-label="Simulador interactivo del popup v1.1 de la extensión Chrome"
+              class="mt-5 rounded-[12px] border border-border bg-surface-muted/65 p-3.5"
+            >
+              <div class="flex items-center justify-between gap-2 border-b border-border pb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="h-2 w-2 rounded-full bg-led" aria-hidden="true"></span>
+                  <span class="font-mono text-[11px] font-semibold text-fg">
+                    Popup Manifest V3 · v1.1
+                  </span>
+                </div>
+                <span class="rounded-[4px] border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-fg-muted">
+                  Chrome Web Store
+                </span>
+              </div>
+
+              <div class="mt-2.5 space-y-2">
+                {chromePopupSwitches.map((sw) => (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={sw.defaultOn ? 'true' : 'false'}
+                    data-ext-toggle={sw.id}
+                    class="flex w-full items-center justify-between gap-3 rounded-[8px] border border-border bg-surface px-3 py-2 text-left transition-colors hover:border-border-strong"
                   >
-                    <span>GitHub</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                )}
+                    <span>
+                      <span class="block text-xs font-semibold text-fg">{sw.label}</span>
+                      <span class="block font-mono text-[10px] text-fg-muted">{sw.detail}</span>
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      data-ext-track
+                      class="inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-signal p-0.5 transition-colors duration-150"
+                    >
+                      <span
+                        data-ext-thumb
+                        class="h-4 w-4 translate-x-4 rounded-full bg-white shadow-2xs transition-transform duration-150"
+                      />
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <div class="mt-2.5 flex items-center justify-between gap-2 border-t border-border pt-2 font-mono text-[11px]">
+                <span data-ext-status aria-live="polite" class="text-fg-muted">
+                  Estado v1.1: 2 opciones activas · Permisos mínimos
+                </span>
               </div>
             </div>
-          </Card>
-        </div>
-      ))}
+          </div>
+
+          <div class="mt-5 border-t border-border pt-4">
+            <ul aria-label={`Stack de ${chromeExt.data.title}`} class="flex flex-wrap gap-1.5">
+              {chromeExt.data.stack.map((tech) => (
+                <li class="rounded-[6px] border border-border bg-surface-muted/80 px-2.5 py-0.5 font-mono text-[11px] font-medium text-fg">
+                  {tech}
+                </li>
+              ))}
+            </ul>
+
+            <div class="mt-4 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                data-open-quickview={chromeExt.id}
+                class="btn-tactile inline-flex items-center gap-1.5 border border-border-strong bg-surface px-3 py-1.5 font-mono text-xs font-medium text-fg hover:border-fg"
+              >
+                <span>Vista rápida</span>
+              </button>
+              <a
+                href={`/proyectos/${chromeExt.id}`}
+                aria-label={`Ver caso completo de ${chromeExt.data.title}`}
+                class="inline-flex items-center gap-1.5 px-2 py-1.5 font-mono text-xs font-semibold text-accent hover:underline"
+              >
+                <span>Caso completo</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      )}
+
+      <!-- MÓDULO 4 (7 cols): LOGLENS + FILTRO VIVO ALL / WARN / ERROR -->
+      {loglens && (
+        <article
+          data-project-card
+          data-filter-group={loglens.data.filterGroup}
+          class="hw-module flex flex-col justify-between p-6 lg:col-span-7"
+        >
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <Badge variant="signal">{loglens.data.category}</Badge>
+              <span class="font-mono text-[11px] text-fg-muted">{loglens.data.status}</span>
+            </div>
+
+            <h3 class="mt-3 font-display text-xl font-bold text-fg">
+              <a href={`/proyectos/${loglens.id}`} class="transition-colors hover:text-accent">
+                {loglens.data.title}
+              </a>
+            </h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-fg-muted">{loglens.data.description}</p>
+
+            <!-- Micro-Demo Viva #2: Visor filtrable de trazas Linux -->
+            <div
+              data-project-preview="loglens"
+              aria-label="Micro-demo interactiva de filtrado de registros LogLens"
+              class="mt-5 overflow-hidden rounded-[12px] border border-dark-border bg-dark-canvas p-3.5 text-dark-ink-primary"
+            >
+              <div class="flex items-center justify-between gap-2 border-b border-dark-border pb-2.5">
+                <span class="font-mono text-[11px] text-dark-ink-secondary">
+                  Filtro vivo de trazas de sistema
+                </span>
+                <div
+                  role="group"
+                  aria-label="Filtrar eventos por nivel de severidad"
+                  class="inline-flex gap-1 rounded-[6px] border border-dark-border bg-dark-well p-0.5"
+                >
+                  {(['ALL', 'WARN', 'ERROR'] as const).map((lvl, idx) => (
+                    <button
+                      type="button"
+                      data-loglens-filter={lvl}
+                      aria-pressed={idx === 0 ? 'true' : 'false'}
+                      class:list={[
+                        'rounded-[4px] px-2.5 py-1 font-mono text-[11px] font-medium transition-colors',
+                        idx === 0
+                          ? 'bg-signal text-[#161618]'
+                          : 'text-dark-ink-secondary hover:text-dark-ink-primary',
+                      ]}
+                    >
+                      {lvl}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <ul data-loglens-list class="mt-2.5 space-y-1.5 font-mono text-[11px]">
+                {loglensTraces.map((trace) => (
+                  <li
+                    data-loglens-line={trace.level}
+                    class="flex items-start gap-2 rounded-[6px] border border-dark-border/70 bg-dark-well px-2.5 py-1.5"
+                  >
+                    <span class="shrink-0 text-dark-ink-secondary">{trace.time}</span>
+                    <span
+                      class:list={[
+                        'shrink-0 rounded px-1.5 py-0.2 font-semibold',
+                        trace.level === 'ERROR'
+                          ? 'bg-signal text-[#161618]'
+                          : trace.level === 'WARN'
+                            ? 'border border-signal/50 text-[#FF8A5B]'
+                            : 'border border-dark-border text-dark-ink-secondary',
+                      ]}
+                    >
+                      {trace.level}
+                    </span>
+                    <span class="text-dark-ink-primary">
+                      <strong class="font-medium text-dark-ink-secondary">{trace.source}:</strong>{' '}
+                      {trace.msg}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-5 border-t border-border pt-4">
+            <ul aria-label={`Stack de ${loglens.data.title}`} class="flex flex-wrap gap-1.5">
+              {loglens.data.stack.map((tech) => (
+                <li class="rounded-[6px] border border-border bg-surface-muted/80 px-2.5 py-0.5 font-mono text-[11px] font-medium text-fg">
+                  {tech}
+                </li>
+              ))}
+            </ul>
+
+            <div class="mt-4 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                data-open-quickview={loglens.id}
+                class="btn-tactile inline-flex items-center gap-1.5 border border-border-strong bg-surface px-3 py-1.5 font-mono text-xs font-medium text-fg hover:border-fg"
+              >
+                <span>Vista rápida</span>
+              </button>
+              <a
+                href={`/proyectos/${loglens.id}`}
+                aria-label={`Ver caso completo de ${loglens.data.title}`}
+                class="inline-flex items-center gap-1.5 px-2 py-1.5 font-mono text-xs font-semibold text-accent hover:underline"
+              >
+                <span>Caso completo</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      )}
     </div>
   </div>
+
+  <!-- Quick-View Drawer accesible con focus trap nativo -->
+  <QuickViewDrawer projects={projects} />
 </section>
 
 <script>
-  const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-project-filter]');
-  const projectCards = document.querySelectorAll<HTMLElement>('[data-project-card]');
-  const statusRegion = document.querySelector<HTMLElement>('[data-project-filter-status]');
+  function initProjectsBento(): void {
+    // 1. Category Filter
+    const filterButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-project-filter]'),
+    );
+    const projectCards = Array.from(document.querySelectorAll<HTMLElement>('[data-project-card]'));
+    const statusRegion = document.querySelector<HTMLElement>('[data-project-filter-status]');
 
-  const activeClasses = ['border-accent', 'bg-accent-dot/15', 'text-accent'];
-  const inactiveClasses = [
-    'border-border',
-    'bg-surface',
-    'text-fg-muted',
-    'hover:border-border-strong',
-    'hover:text-fg',
-  ];
+    const activeFilterClasses = ['border-border-strong', 'bg-surface', 'text-fg', 'shadow-2xs'];
+    const inactiveFilterClasses = ['border-transparent', 'bg-transparent', 'text-fg-muted'];
 
-  function applyProjectFilter(selectedGroup: string): void {
-    let visibleCount = 0;
+    function applyProjectFilter(selectedGroup: string): void {
+      let visibleCount = 0;
 
-    projectCards.forEach((card) => {
-      const cardGroup = card.getAttribute('data-filter-group');
-      const matches = selectedGroup === 'all' || cardGroup === selectedGroup;
-      card.hidden = !matches;
-      card.classList.toggle('hidden', !matches);
-      card.classList.toggle('flex', matches);
-      if (matches) visibleCount += 1;
-    });
+      projectCards.forEach((card) => {
+        const cardGroup = card.getAttribute('data-filter-group');
+        const matches = selectedGroup === 'all' || cardGroup === selectedGroup;
+        card.hidden = !matches;
+        card.classList.toggle('hidden', !matches);
+        card.classList.toggle('flex', matches);
+        if (matches) visibleCount += 1;
+      });
+
+      filterButtons.forEach((button) => {
+        const isSelected = button.getAttribute('data-project-filter') === selectedGroup;
+        button.setAttribute('aria-pressed', String(isSelected));
+        if (isSelected) {
+          button.classList.remove(...inactiveFilterClasses);
+          button.classList.add(...activeFilterClasses);
+        } else {
+          button.classList.remove(...activeFilterClasses);
+          button.classList.add(...inactiveFilterClasses);
+        }
+      });
+
+      if (statusRegion) {
+        statusRegion.textContent =
+          visibleCount === 1 ? 'Mostrando 1 proyecto' : `Mostrando ${visibleCount} proyectos`;
+      }
+    }
 
     filterButtons.forEach((button) => {
-      const isSelected = button.getAttribute('data-project-filter') === selectedGroup;
-      button.setAttribute('aria-pressed', String(isSelected));
-      if (isSelected) {
-        button.classList.remove(...inactiveClasses);
-        button.classList.add(...activeClasses);
-      } else {
-        button.classList.remove(...activeClasses);
-        button.classList.add(...inactiveClasses);
-      }
+      if (button.dataset.bound === 'true') return;
+      button.dataset.bound = 'true';
+      button.addEventListener('click', () => {
+        const selectedGroup = button.getAttribute('data-project-filter') ?? 'all';
+        applyProjectFilter(selectedGroup);
+      });
     });
 
-    if (statusRegion) {
-      statusRegion.textContent =
-        visibleCount === 1 ? 'Mostrando 1 proyecto' : `Mostrando ${visibleCount} proyectos`;
+    // 2. Micro-Demo Viva #1: Netwatch 4 LAN Nodes
+    const nwButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-netwatch-node]'),
+    );
+    const nwIp = document.querySelector<HTMLElement>('[data-nw-out-ip]');
+    const nwRole = document.querySelector<HTMLElement>('[data-nw-out-role]');
+    const nwStatus = document.querySelector<HTMLElement>('[data-nw-out-status]');
+    const nwPing = document.querySelector<HTMLElement>('[data-nw-out-ping]');
+    const nwIcmp = document.querySelector<HTMLElement>('[data-nw-out-icmp]');
+    const nwPorts = document.querySelector<HTMLElement>('[data-nw-out-ports]');
+
+    function selectNetwatchNode(targetBtn: HTMLButtonElement): void {
+      nwButtons.forEach((btn) => {
+        const isActive = btn === targetBtn;
+        btn.setAttribute('aria-selected', String(isActive));
+        btn.classList.toggle('border-signal', isActive);
+        btn.classList.toggle('bg-dark-surface', isActive);
+        btn.classList.toggle('text-dark-ink-primary', isActive);
+        btn.classList.toggle('border-dark-border', !isActive);
+        btn.classList.toggle('bg-dark-well', !isActive);
+        btn.classList.toggle('text-dark-ink-secondary', !isActive);
+      });
+
+      if (nwIp) nwIp.textContent = targetBtn.getAttribute('data-nw-ip') ?? '';
+      if (nwRole) nwRole.textContent = targetBtn.getAttribute('data-nw-role') ?? '';
+      if (nwStatus) nwStatus.textContent = targetBtn.getAttribute('data-nw-status') ?? '';
+      if (nwPing) nwPing.textContent = targetBtn.getAttribute('data-nw-ping') ?? '';
+      if (nwIcmp) nwIcmp.textContent = targetBtn.getAttribute('data-nw-icmp') ?? '';
+      if (nwPorts) nwPorts.textContent = targetBtn.getAttribute('data-nw-ports') ?? '';
     }
+
+    nwButtons.forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => selectNetwatchNode(btn));
+    });
+
+    // 3. Micro-Demo Viva #2: LogLens Live Severity Filter
+    const logButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-loglens-filter]'),
+    );
+    const logLines = Array.from(document.querySelectorAll<HTMLElement>('[data-loglens-line]'));
+
+    function applyLogLensFilter(level: string): void {
+      logButtons.forEach((btn) => {
+        const isSelected = btn.getAttribute('data-loglens-filter') === level;
+        btn.setAttribute('aria-pressed', String(isSelected));
+        btn.classList.toggle('bg-signal', isSelected);
+        btn.classList.toggle('text-[#161618]', isSelected);
+        btn.classList.toggle('text-dark-ink-secondary', !isSelected);
+      });
+
+      logLines.forEach((line) => {
+        const lineLevel = line.getAttribute('data-loglens-line');
+        const show = level === 'ALL' || lineLevel === level;
+        line.hidden = !show;
+        line.classList.toggle('hidden', !show);
+        line.classList.toggle('flex', show);
+      });
+    }
+
+    logButtons.forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const level = btn.getAttribute('data-loglens-filter') ?? 'ALL';
+        applyLogLensFilter(level);
+      });
+    });
+
+    // 4. Micro-Demo Viva #3: Halla Community Exchange Quick Selector
+    const hallaButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-halla-filter]'),
+    );
+    const hallaItems = Array.from(document.querySelectorAll<HTMLElement>('[data-halla-item]'));
+    const hallaStatus = document.querySelector<HTMLElement>('[data-halla-status]');
+
+    function applyHallaFilter(kind: string): void {
+      let shown = 0;
+      hallaButtons.forEach((btn) => {
+        const isSelected = btn.getAttribute('data-halla-filter') === kind;
+        btn.setAttribute('aria-pressed', String(isSelected));
+        btn.classList.toggle('bg-signal', isSelected);
+        btn.classList.toggle('text-[#161618]', isSelected);
+        btn.classList.toggle('text-fg-muted', !isSelected);
+      });
+
+      hallaItems.forEach((item) => {
+        const itemKind = item.getAttribute('data-halla-item');
+        const matches = kind === 'all' || itemKind === kind;
+        item.hidden = !matches;
+        item.classList.toggle('hidden', !matches);
+        item.classList.toggle('flex', matches);
+        if (matches) shown += 1;
+      });
+
+      if (hallaStatus) {
+        hallaStatus.textContent =
+          shown === 1
+            ? 'Mostrando 1 publicación activa · Intercambio sin comisiones'
+            : `Mostrando ${shown} publicaciones activas · Intercambio sin comisiones`;
+      }
+    }
+
+    hallaButtons.forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const kind = btn.getAttribute('data-halla-filter') ?? 'all';
+        applyHallaFilter(kind);
+      });
+    });
+
+    // 5. Micro-Demo Viva #4: Chrome Extension v1.1 Popup Switches
+    const extToggles = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-ext-toggle]'),
+    );
+    const extStatus = document.querySelector<HTMLElement>('[data-ext-status]');
+
+    function updateExtStatus(): void {
+      const enabledCount = extToggles.filter(
+        (btn) => btn.getAttribute('aria-checked') === 'true',
+      ).length;
+      if (!extStatus) return;
+      if (enabledCount === 2) {
+        extStatus.textContent = 'Estado v1.1: 2 opciones activas · Permisos mínimos';
+      } else if (enabledCount === 1) {
+        extStatus.textContent = 'Estado v1.1: 1 opción activa · Modo selectivo';
+      } else {
+        extStatus.textContent = 'Estado v1.1: En pausa · 0 procesos en segundo plano';
+      }
+    }
+
+    extToggles.forEach((toggle) => {
+      if (toggle.dataset.bound === 'true') return;
+      toggle.dataset.bound = 'true';
+      toggle.addEventListener('click', () => {
+        const isChecked = toggle.getAttribute('aria-checked') === 'true';
+        const nextChecked = !isChecked;
+        toggle.setAttribute('aria-checked', String(nextChecked));
+        const track = toggle.querySelector<HTMLElement>('[data-ext-track]');
+        const thumb = toggle.querySelector<HTMLElement>('[data-ext-thumb]');
+        track?.classList.toggle('bg-signal', nextChecked);
+        track?.classList.toggle('bg-border-strong', !nextChecked);
+        thumb?.classList.toggle('translate-x-4', nextChecked);
+        thumb?.classList.toggle('translate-x-0', !nextChecked);
+        updateExtStatus();
+      });
+    });
   }
 
-  filterButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const selectedGroup = button.getAttribute('data-project-filter') ?? 'all';
-      applyProjectFilter(selectedGroup);
-    });
-  });
+  document.addEventListener('astro:page-load', initProjectsBento);
 </script>

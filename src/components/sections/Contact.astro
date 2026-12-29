@@ -1,40 +1,53 @@
 ---
 import { profileData } from '../../data/profile';
 import { siteConfig } from '../../data/site';
-import Card from '../ui/Card.astro';
 import CopyEmail from '../ui/CopyEmail.astro';
 
 const { contact } = profileData;
 const { form } = contact;
-const contactEndpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
+const web3FormsKey = (import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '').trim();
+const customEndpoint = (import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '').trim();
+const hasApiTransport = Boolean(web3FormsKey || customEndpoint);
 ---
 
-<section id="contacto" aria-labelledby="contacto-heading" class="py-16 sm:py-20">
-  <div class="mx-auto max-w-5xl px-6">
+<section id="contacto" aria-labelledby="contacto-heading" class="py-14 sm:py-20">
+  <div class="mx-auto max-w-6xl px-5 sm:px-6">
     <div class="max-w-2xl">
       <p class="font-mono text-xs font-medium tracking-wider text-accent uppercase">
-        07 // Canal Directo
+        Contacto directo
       </p>
-      <h2 id="contacto-heading" class="mt-2 text-3xl font-bold tracking-tight text-fg sm:text-4xl">
+      <h2
+        id="contacto-heading"
+        class="mt-1.5 font-display text-3xl font-bold tracking-tight text-fg sm:text-4xl"
+      >
         {contact.heading}
       </h2>
       <p class="mt-3 text-base leading-relaxed text-fg-muted">{contact.subtitle}</p>
     </div>
 
-    <div class="mt-10 grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-start">
-      <div class="space-y-5">
-        <Card>
-          <p class="font-mono text-xs font-semibold tracking-wide text-accent uppercase">
-            Correo electrónico profesional
-          </p>
-          <p class="mt-2 font-mono text-sm font-semibold break-all text-fg sm:text-base">
+    <div class="mt-8 grid gap-6 lg:grid-cols-12 lg:items-start">
+      <!-- Tarjeta de Contacto Físico con Biselado -->
+      <div class="space-y-5 lg:col-span-5">
+        <div class="hw-module hw-corner-frame p-6">
+          <div class="flex items-center justify-between border-b border-border pb-3">
+            <p class="font-mono text-xs font-medium tracking-wider text-fg-muted uppercase">
+              Correo profesional
+            </p>
+            <span class="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-fg">
+              <span class="h-2 w-2 rounded-full bg-led" aria-hidden="true"></span>
+              Respuesta rápida
+            </span>
+          </div>
+
+          <div class="hw-well mt-4 px-3.5 py-3">
             <a
               href={`mailto:${siteConfig.email}`}
-              class="transition-colors duration-150 hover:text-accent"
+              class="font-mono text-sm font-semibold break-all text-fg transition-colors hover:text-accent sm:text-base"
             >
               {siteConfig.email}
             </a>
-          </p>
+          </div>
+
           <div class="mt-4">
             <CopyEmail
               email={siteConfig.email}
@@ -43,24 +56,22 @@ const contactEndpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
               errorLabel={contact.copyEmail.error}
             />
           </div>
-        </Card>
+        </div>
 
-        <Card>
-          <p class="font-mono text-xs font-semibold tracking-wide text-accent-cyan uppercase">
-            Perfiles oficiales y ubicación
+        <div class="hw-module p-6">
+          <p class="font-mono text-xs font-medium tracking-wider text-accent-cyan uppercase">
+            Perfiles verificados y ubicación
           </p>
-          <ul class="mt-3 space-y-2.5 text-sm">
+          <ul class="mt-4 space-y-2.5 text-sm">
             <li>
               <a
                 href={siteConfig.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 font-medium text-fg transition-colors duration-150 hover:text-accent"
+                class="btn-tactile flex items-center justify-between border border-border-strong bg-surface px-3.5 py-2.5 hover:border-fg"
               >
-                <span>LinkedIn</span>
-                <span class="font-mono text-xs text-fg-muted">
-                  linkedin.com/in/andres-gonzalez-fernandez ↗
-                </span>
+                <span class="font-semibold text-fg">LinkedIn</span>
+                <span class="font-mono text-xs text-fg-muted">andres-gonzalez-fernandez ↗</span>
               </a>
             </li>
             <li>
@@ -68,27 +79,41 @@ const contactEndpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
                 href={siteConfig.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 font-medium text-fg transition-colors duration-150 hover:text-accent"
+                class="btn-tactile flex items-center justify-between border border-border-strong bg-surface px-3.5 py-2.5 hover:border-fg"
               >
-                <span>GitHub</span>
+                <span class="font-semibold text-fg">GitHub</span>
                 <span class="font-mono text-xs text-fg-muted">github.com/andresgf95 ↗</span>
               </a>
             </li>
-            <li class="pt-2 font-mono text-xs text-fg-muted">{profileData.locationLabel}</li>
+            <li class="hw-well flex items-center justify-between gap-2 px-3.5 py-2.5 font-mono text-xs text-fg-muted">
+              <span>{profileData.locationLabel}</span>
+              <span>{profileData.locationCoordinates}</span>
+            </li>
           </ul>
-        </Card>
+        </div>
       </div>
 
-      <Card>
+      <!-- Formulario híbrido resiliente: Web3Forms opcional o fallback transparente mailto + copiado -->
+      <div class="hw-module overflow-hidden lg:col-span-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-muted/75 px-5 py-3.5">
+          <span class="font-display text-sm font-bold text-fg">Enviar un mensaje</span>
+          <span class="font-mono text-[11px] text-fg-muted">
+            {hasApiTransport
+              ? 'Envío directo activo · Sin cookies ni rastreadores'
+              : 'Modo correo directo (mailto:) · Sin intermediarios'}
+          </span>
+        </div>
+
         <form
           data-contact-form
-          data-endpoint={contactEndpoint}
+          data-web3forms-key={web3FormsKey}
+          data-endpoint={customEndpoint}
           data-recipient={siteConfig.email}
           data-sending-label={form.submitSending}
           data-idle-label={form.submitIdle}
           data-success-msg={form.successMessage}
           data-error-msg={form.errorMessage}
-          class="space-y-4"
+          class="space-y-4 p-5 sm:p-6"
         >
           <div class="sr-only" aria-hidden="true">
             <label for="contact-company-site">Dejar este campo vacío</label>
@@ -103,7 +128,7 @@ const contactEndpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
 
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
-              <label for="contact-name" class="block text-sm font-medium text-fg">
+              <label for="contact-name" class="block text-sm font-semibold text-fg">
                 {form.nameLabel}
               </label>
               <input
@@ -113,12 +138,12 @@ const contactEndpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
                 required
                 autocomplete="name"
                 placeholder={form.namePlaceholder}
-                class="mt-1.5 w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-muted focus:border-accent"
+                class="hw-well mt-1.5 w-full px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-muted focus:border-signal"
               />
             </div>
 
             <div>
-              <label for="contact-email" class="block text-sm font-medium text-fg">
+              <label for="contact-email" class="block text-sm font-semibold text-fg">
                 {form.emailLabel}
               </label>
               <input
@@ -128,19 +153,19 @@ const contactEndpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
                 required
                 autocomplete="email"
                 placeholder={form.emailPlaceholder}
-                class="mt-1.5 w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-muted focus:border-accent"
+                class="hw-well mt-1.5 w-full px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-muted focus:border-signal"
               />
             </div>
           </div>
 
           <div>
-            <label for="contact-reason" class="block text-sm font-medium text-fg">
+            <label for="contact-reason" class="block text-sm font-semibold text-fg">
               {form.reasonLabel}
             </label>
             <select
               id="contact-reason"
               name="reason"
-              class="mt-1.5 w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 text-sm text-fg focus:border-accent"
+              class="hw-well mt-1.5 w-full px-3.5 py-2.5 text-sm text-fg focus:border-signal"
             >
               {form.reasonOptions.map((option) => (
                 <option value={option}>{option}</option>
@@ -149,7 +174,7 @@ const contactEndpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
           </div>
 
           <div>
-            <label for="contact-message" class="block text-sm font-medium text-fg">
+            <label for="contact-message" class="block text-sm font-semibold text-fg">
               {form.messageLabel}
             </label>
             <textarea
@@ -158,110 +183,180 @@ const contactEndpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT ?? '';
               rows="4"
               required
               placeholder={form.messagePlaceholder}
-              class="mt-1.5 w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-muted focus:border-accent"
+              class="hw-well mt-1.5 w-full px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-muted focus:border-signal"
             ></textarea>
           </div>
 
-          <div class="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
-            <button
-              type="submit"
-              data-contact-submit
-              class="inline-flex items-center justify-center rounded-lg bg-[#065f46] px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#047857] disabled:opacity-60 dark:bg-[#10b981] dark:text-[#0b0f17] dark:hover:bg-[#34d399]"
-            >
-              {form.submitIdle}
-            </button>
+          <div class="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button
+                type="submit"
+                data-contact-submit
+                class="btn-tactile-signal inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
+              >
+                {form.submitIdle}
+              </button>
+              <CopyEmail
+                email={siteConfig.email}
+                idleLabel={contact.copyEmail.idle}
+                copiedLabel={contact.copyEmail.copied}
+                errorLabel={contact.copyEmail.error}
+              />
+            </div>
 
             <p class="font-mono text-[11px] text-fg-muted">
-              Protección anti-spam local · Sin cookies
+              {hasApiTransport
+                ? 'Entrega verificada con fallback a correo directo'
+                : 'Abre tu cliente de correo con el mensaje pre-rellenado'}
             </p>
           </div>
 
-          <p
-            data-contact-feedback
+          <div
+            data-contact-feedback-box
             role="status"
             aria-live="polite"
             hidden
-            class="rounded-lg border px-3.5 py-2.5 text-sm"
-          ></p>
+            class="rounded-[10px] border px-4 py-3 text-sm"
+          >
+            <p data-contact-feedback-text></p>
+            <div
+              data-contact-mailto-actions
+              hidden
+              class="mt-2.5 flex flex-wrap items-center gap-2.5"
+            >
+              <a
+                data-contact-mailto-link
+                href={`mailto:${siteConfig.email}`}
+                class="btn-tactile inline-flex items-center gap-1.5 border border-border-strong bg-surface px-3 py-1.5 font-mono text-xs font-semibold text-fg hover:border-fg"
+              >
+                <span>Abrir correo pre-rellenado</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
         </form>
-      </Card>
+      </div>
     </div>
   </div>
 </section>
 
 <script>
-  const contactForm = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  function buildMailtoHref(
+    recipient: string,
+    name: string,
+    email: string,
+    reason: string,
+    message: string,
+  ): string {
+    const subject = encodeURIComponent(`[Web Agonzalez] ${reason} — ${name}`);
+    const body = encodeURIComponent(
+      `Nombre: ${name}\nCorreo de respuesta: ${email}\nMotivo: ${reason}\n\nMensaje:\n${message}`,
+    );
+    return `mailto:${recipient}?subject=${subject}&body=${body}`;
+  }
 
-  contactForm?.addEventListener('submit', async (event) => {
-    event.preventDefault();
+  function initContactForm(): void {
+    const contactForm = document.querySelector<HTMLFormElement>('[data-contact-form]');
+    if (!contactForm || contactForm.dataset.bound === 'true') return;
+    contactForm.dataset.bound = 'true';
 
-    const submitBtn = contactForm.querySelector<HTMLButtonElement>('[data-contact-submit]');
-    const feedback = contactForm.querySelector<HTMLElement>('[data-contact-feedback]');
-    const formData = new FormData(contactForm);
+    contactForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
 
-    // Honeypot anti-spam check
-    const honeypot = String(formData.get('company_site') ?? '').trim();
-    if (honeypot.length > 0) {
-      contactForm.reset();
-      return;
-    }
+      const submitBtn = contactForm.querySelector<HTMLButtonElement>('[data-contact-submit]');
+      const feedbackBox = contactForm.querySelector<HTMLElement>('[data-contact-feedback-box]');
+      const feedbackText = contactForm.querySelector<HTMLElement>('[data-contact-feedback-text]');
+      const mailtoActions = contactForm.querySelector<HTMLElement>('[data-contact-mailto-actions]');
+      const mailtoLink = contactForm.querySelector<HTMLAnchorElement>('[data-contact-mailto-link]');
+      const formData = new FormData(contactForm);
 
-    const name = String(formData.get('name') ?? '').trim();
-    const email = String(formData.get('email') ?? '').trim();
-    const reason = String(formData.get('reason') ?? '').trim();
-    const message = String(formData.get('message') ?? '').trim();
+      const honeypot = String(formData.get('company_site') ?? '').trim();
+      if (honeypot.length > 0) {
+        contactForm.reset();
+        return;
+      }
 
-    const endpoint = (contactForm.getAttribute('data-endpoint') ?? '').trim();
-    const recipient = contactForm.getAttribute('data-recipient') ?? 'agonzalez.develop@gmail.com';
-    const sendingLabel = contactForm.getAttribute('data-sending-label') ?? 'Enviando mensaje...';
-    const idleLabel = contactForm.getAttribute('data-idle-label') ?? 'Enviar mensaje';
-    const successMsg = contactForm.getAttribute('data-success-msg') ?? '';
-    const errorMsg = contactForm.getAttribute('data-error-msg') ?? '';
+      const name = String(formData.get('name') ?? '').trim();
+      const email = String(formData.get('email') ?? '').trim();
+      const reason = String(formData.get('reason') ?? '').trim();
+      const message = String(formData.get('message') ?? '').trim();
 
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = sendingLabel;
-    }
+      const web3Key = (contactForm.getAttribute('data-web3forms-key') ?? '').trim();
+      const customEndpoint = (contactForm.getAttribute('data-endpoint') ?? '').trim();
+      const recipient = contactForm.getAttribute('data-recipient') ?? 'agonzalez.develop@gmail.com';
+      const sendingLabel = contactForm.getAttribute('data-sending-label') ?? 'Enviando mensaje...';
+      const idleLabel = contactForm.getAttribute('data-idle-label') ?? 'Enviar mensaje';
+      const successMsg = contactForm.getAttribute('data-success-msg') ?? '';
+      const errorMsg = contactForm.getAttribute('data-error-msg') ?? '';
 
-    function showFeedback(text: string, isError: boolean): void {
-      if (!feedback) return;
-      feedback.hidden = false;
-      feedback.textContent = text;
-      feedback.className = isError
-        ? 'rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-sm text-fg'
-        : 'rounded-lg border border-accent/40 bg-accent-dot/10 px-3.5 py-2.5 text-sm text-fg';
-    }
+      const mailtoHref = buildMailtoHref(recipient, name, email, reason, message);
 
-    try {
-      if (endpoint) {
-        const response = await fetch(endpoint, {
+      function renderFeedback(text: string, isError: boolean, showMailtoFallback: boolean): void {
+        if (!feedbackBox || !feedbackText) return;
+        feedbackBox.hidden = false;
+        feedbackText.textContent = text;
+        feedbackBox.className = isError
+          ? 'rounded-[10px] border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-fg'
+          : 'rounded-[10px] border border-accent/35 bg-signal-tint px-4 py-3 text-sm text-fg dark:bg-signal/15';
+        if (mailtoActions && mailtoLink) {
+          mailtoLink.href = mailtoHref;
+          mailtoActions.hidden = !showMailtoFallback;
+        }
+      }
+
+      // Fallback transparente cuando no hay PUBLIC_WEB3FORMS_KEY ni endpoint propio configurado
+      if (!web3Key && !customEndpoint) {
+        renderFeedback(
+          `Abriendo tu cliente de correo con el mensaje preparado para ${recipient}. Si no se abre automáticamente, pulsa el enlace inferior o usa «Copiar correo».`,
+          false,
+          true,
+        );
+        window.location.href = mailtoHref;
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = sendingLabel;
+      }
+
+      try {
+        const targetUrl = web3Key ? 'https://api.web3forms.com/submit' : customEndpoint;
+        const payload = web3Key
+          ? {
+              access_key: web3Key,
+              subject: `[Web Agonzalez] ${reason} — ${name}`,
+              from_name: name,
+              name,
+              email,
+              reason,
+              message,
+              botcheck: '',
+            }
+          : { name, email, reason, message };
+
+        const response = await fetch(targetUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ name, email, reason, message }),
+          body: JSON.stringify(payload),
         });
+
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
-        showFeedback(successMsg, false);
+
+        renderFeedback(successMsg, false, false);
         contactForm.reset();
-      } else {
-        const subject = encodeURIComponent(`[Web Agonzalez] ${reason} — ${name}`);
-        const body = encodeURIComponent(
-          `Nombre: ${name}\nCorreo: ${email}\nMotivo: ${reason}\n\nMensaje:\n${message}`,
-        );
-        window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
-        showFeedback(
-          `Se ha abierto tu cliente de correo con el mensaje preparado para ${recipient}. Confirma el envío allí o copia el correo si no tienes un cliente configurado.`,
-          false,
-        );
+      } catch {
+        renderFeedback(errorMsg, true, true);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = idleLabel;
+        }
       }
-    } catch {
-      showFeedback(errorMsg, true);
-    } finally {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = idleLabel;
-      }
-    }
-  });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initContactForm);
 </script>

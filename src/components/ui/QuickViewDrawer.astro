@@ -1,0 +1,184 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Badge from './Badge.astro';
+
+interface Props {
+  projects: readonly CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+---
+
+<dialog
+  id="project-quickview-drawer"
+  data-quickview-dialog
+  aria-label="Vista rápida de caso de estudio"
+  class="hw-drawer m-0 ml-auto h-dvh max-h-dvh w-[min(94vw,34rem)] border-l border-border-strong bg-surface p-0 text-fg shadow-2xl print:hidden"
+>
+  <div class="flex h-full flex-col justify-between">
+    <!-- Cabecera fija del Drawer -->
+    <div class="flex items-center justify-between gap-3 border-b border-border bg-surface-muted/85 px-5 py-4">
+      <div class="flex items-center gap-2">
+        <span class="h-2.5 w-2.5 rounded-full bg-signal" aria-hidden="true"></span>
+        <span class="font-mono text-xs font-medium tracking-wider text-fg-muted uppercase">
+          Ficha técnica rápida
+        </span>
+      </div>
+      <button
+        type="button"
+        data-quickview-close
+        aria-label="Cerrar vista rápida"
+        class="btn-tactile inline-flex items-center gap-1.5 border border-border-strong bg-surface px-2.5 py-1 font-mono text-xs font-medium text-fg hover:border-fg"
+      >
+        <span>Cerrar</span>
+        <kbd
+          aria-hidden="true"
+          class="rounded border border-border bg-surface-muted px-1 text-[10px] text-fg-muted"
+        >
+          Esc
+        </kbd>
+      </button>
+    </div>
+
+    <!-- Cuerpo desplazable de fichas pre-renderizadas -->
+    <div class="flex-1 overflow-y-auto p-5 sm:p-6">
+      {projects.map((project, idx) => (
+        <div data-quickview-panel={project.id} hidden={idx !== 0} class="space-y-5">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <Badge
+                variant={project.data.filterGroup === 'sistemas-redes' ? 'electric' : 'signal'}
+              >
+                {project.data.category}
+              </Badge>
+              <Badge variant="neutral">{project.data.status}</Badge>
+            </div>
+            <h3 class="mt-3 font-display text-2xl font-bold text-fg">{project.data.title}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-fg-muted">{project.data.description}</p>
+          </div>
+
+          <div class="rounded-[12px] border border-border bg-surface-muted/55 p-4">
+            <p class="font-mono text-[11px] font-medium tracking-wider text-fg uppercase">
+              Problema detectado
+            </p>
+            <p class="mt-1.5 text-sm leading-relaxed text-fg-muted">{project.data.problem}</p>
+          </div>
+
+          <div class="rounded-[12px] border border-accent/30 bg-signal-tint/55 p-4 dark:bg-signal/10">
+            <p class="font-mono text-[11px] font-medium tracking-wider text-accent uppercase">
+              Solución implementada
+            </p>
+            <p class="mt-1.5 text-sm leading-relaxed text-fg-muted">{project.data.solution}</p>
+          </div>
+
+          <div>
+            <p class="font-mono text-[11px] font-medium tracking-wider text-accent-cyan uppercase">
+              Qué demuestra este proyecto
+            </p>
+            <ul class="mt-2.5 space-y-2 text-sm leading-relaxed text-fg-muted">
+              {project.data.demonstrates.map((item) => (
+                <li class="flex items-start gap-2.5">
+                  <span
+                    class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-signal"
+                    aria-hidden="true"
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p class="font-mono text-[11px] font-medium tracking-wider text-fg-muted uppercase">
+              Stack tecnológico
+            </p>
+            <ul class="mt-2 flex flex-wrap gap-1.5">
+              {project.data.stack.map((tech) => (
+                <li class="rounded-[6px] border border-border bg-surface-muted px-2.5 py-1 font-mono text-xs font-medium text-fg">
+                  {tech}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 border-t border-border pt-5">
+            <a
+              href={`/proyectos/${project.id}`}
+              class="btn-tactile-signal inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold"
+            >
+              <span>Caso completo</span>
+              <span aria-hidden="true">→</span>
+            </a>
+
+            {project.data.githubUrl && (
+              <a
+                href={project.data.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-tactile inline-flex items-center justify-center gap-2 border border-border-strong bg-surface px-4 py-2.5 text-sm font-semibold text-fg hover:border-fg"
+              >
+                <span>Repositorio GitHub</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</dialog>
+
+<script>
+  function initQuickViewDrawer(): void {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-quickview-dialog]');
+    if (!dialog) return;
+
+    const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-quickview-close]');
+    const panels = Array.from(dialog.querySelectorAll<HTMLElement>('[data-quickview-panel]'));
+    let lastTrigger: HTMLElement | null = null;
+
+    function openQuickView(projectId: string, trigger: HTMLElement | null): void {
+      if (!dialog) return;
+      lastTrigger = trigger;
+      panels.forEach((panel) => {
+        panel.hidden = panel.getAttribute('data-quickview-panel') !== projectId;
+      });
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      closeBtn?.focus();
+    }
+
+    function closeQuickView(): void {
+      if (dialog?.open) {
+        dialog.close();
+      }
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-open-quickview]').forEach((trigger) => {
+      if (trigger.dataset.qvBound === 'true') return;
+      trigger.dataset.qvBound = 'true';
+      trigger.addEventListener('click', () => {
+        const id = trigger.getAttribute('data-open-quickview');
+        if (id) openQuickView(id, trigger);
+      });
+    });
+
+    if (dialog.dataset.bound === 'true') return;
+    dialog.dataset.bound = 'true';
+
+    closeBtn?.addEventListener('click', closeQuickView);
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) {
+        closeQuickView();
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      lastTrigger?.focus();
+    });
+  }
+
+  document.addEventListener('astro:page-load', initQuickViewDrawer);
+</script>

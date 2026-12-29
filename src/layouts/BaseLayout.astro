@@ -1,7 +1,9 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import Footer from '../components/layout/Footer.astro';
 import Header from '../components/layout/Header.astro';
+import CommandPalette from '../components/ui/CommandPalette.astro';
 import { buildPersonJsonLd, siteConfig } from '../data/site';
 
 interface Props {
@@ -36,30 +38,46 @@ const jsonLdPayload = structuredData ?? buildPersonJsonLd(siteBase.origin);
 ---
 
 <!doctype html>
-<html lang="es" class="dark">
+<html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       (() => {
-        const stored = (() => {
+        const THEME_KEY = 'agonzalez-theme-v2';
+        const resolveTheme = () => {
           try {
-            return typeof localStorage !== 'undefined' ? localStorage.getItem('theme') : null;
+            const stored =
+              typeof localStorage !== 'undefined' ? localStorage.getItem(THEME_KEY) : null;
+            return stored === 'dark' ? 'dark' : 'light';
           } catch {
-            return null;
+            return 'light';
           }
-        })();
-        const theme =
-          stored === 'light' || stored === 'dark'
-            ? stored
-            : window.matchMedia('(prefers-color-scheme: light)').matches
-              ? 'light'
-              : 'dark';
-        const root = document.documentElement;
-        root.classList.toggle('dark', theme === 'dark');
-        root.style.colorScheme = theme;
+        };
+
+        const applyTheme = (doc) => {
+          const theme = resolveTheme();
+          const root = doc.documentElement;
+          root.classList.toggle('dark', theme === 'dark');
+          root.style.colorScheme = theme;
+          const themeMeta = doc.querySelector('meta[name="theme-color"]');
+          if (themeMeta) {
+            themeMeta.setAttribute('content', theme === 'dark' ? '#141416' : '#F2F1EC');
+          }
+        };
+
+        applyTheme(document);
+
+        if (!window.__agonzalezThemeSwapBound) {
+          window.__agonzalezThemeSwapBound = true;
+          document.addEventListener('astro:before-swap', (event) => {
+            applyTheme(event.newDocument);
+          });
+        }
       })();
     </script>
+
+    <ClientRouter />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalUrl} />
@@ -71,8 +89,7 @@ const jsonLdPayload = structuredData ?? buildPersonJsonLd(siteBase.origin);
     <meta name="generator" content={Astro.generator} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
-    <meta name="theme-color" content="#0B0F17" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#F2F1EC" />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_ES" />
@@ -93,10 +110,10 @@ const jsonLdPayload = structuredData ?? buildPersonJsonLd(siteBase.origin);
 
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLdPayload)} />
   </head>
-  <body class="flex min-h-dvh flex-col bg-bg font-sans text-fg antialiased">
+  <body class="bg-dot-matrix flex min-h-dvh flex-col bg-bg font-sans text-fg antialiased">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:border focus:border-accent focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-fg focus:shadow-lg print:hidden"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:border focus:border-signal focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-fg focus:shadow-lg print:hidden"
     >
       Saltar al contenido principal
     </a>
@@ -108,5 +125,6 @@ const jsonLdPayload = structuredData ?? buildPersonJsonLd(siteBase.origin);
     </main>
 
     <Footer />
+    <CommandPalette />
   </body>
 </html>

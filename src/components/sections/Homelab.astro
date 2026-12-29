@@ -1,7 +1,5 @@
 ---
 import { profileData } from '../../data/profile';
-import Badge from '../ui/Badge.astro';
-import Card from '../ui/Card.astro';
 
 const { homelab } = profileData;
 ---
@@ -9,43 +7,376 @@ const { homelab } = profileData;
 <section
   id="homelab"
   aria-labelledby="homelab-heading"
-  class="border-b border-border bg-surface/40 py-16 sm:py-20"
+  class="bg-dot-matrix-dark border-b border-dark-border bg-dark-canvas py-16 text-dark-ink-primary sm:py-20"
 >
-  <div class="mx-auto max-w-5xl px-6">
-    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+  <div class="mx-auto max-w-6xl px-5 sm:px-6">
+    <!-- Cabecera del Bloque Anodizado Oscuro -->
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
       <div>
-        <p class="font-mono text-xs font-medium tracking-wider text-accent uppercase">
-          05 // Infraestructura Local Propia
-        </p>
-        <h2 id="homelab-heading" class="mt-2 text-2xl font-bold tracking-tight text-fg sm:text-3xl">
+        <div class="inline-flex items-center gap-2">
+          <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+            <span class="led-pulse absolute inline-flex h-full w-full rounded-full bg-led"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-led"></span>
+          </span>
+          <p class="font-mono text-xs font-medium tracking-wider text-dark-ink-secondary uppercase">
+            Infraestructura personal de pruebas
+          </p>
+        </div>
+        <h2
+          id="homelab-heading"
+          class="mt-1.5 font-display text-2xl font-bold tracking-tight text-dark-ink-primary sm:text-3xl"
+        >
           {homelab.title}
         </h2>
       </div>
-      <p class="font-mono text-xs text-fg-muted">{homelab.subtitle}</p>
+      <p class="font-mono text-xs text-dark-ink-secondary">{homelab.subtitle}</p>
     </div>
 
-    <div class="mt-8 grid gap-5 sm:grid-cols-2">
-      {homelab.nodes.map((node) => (
-        <Card as="article" interactive>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-semibold tracking-tight text-fg">{node.title}</h3>
-            <Badge variant="cyan">{node.tag}</Badge>
-          </div>
-          <p class="mt-3 text-sm leading-relaxed text-fg-muted">{node.description}</p>
-        </Card>
-      ))}
-    </div>
-
-    <div class="mt-6 rounded-xl border border-accent/30 bg-surface p-6">
-      <div class="flex items-center gap-2">
-        <span class="h-2 w-2 rounded-full bg-accent-dot" aria-hidden="true"></span>
-        <p class="font-mono text-xs font-semibold tracking-wide text-accent uppercase">
-          Valor para un Equipo IT
-        </p>
+    <!-- Bastidor Modular Interactivo: 4 Blades + Bus Anclado + Panel Inspector -->
+    <div class="mt-8 rounded-[16px] border border-dark-border bg-dark-surface p-4 shadow-2xl sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dark-border pb-3.5 font-mono text-xs text-dark-ink-secondary">
+        <span>Bastidor modular · Selecciona un módulo para inspeccionar configuración</span>
+        <span class="rounded-[5px] border border-dark-border bg-dark-well px-2.5 py-0.5 text-[11px] text-dark-ink-primary">
+          4 módulos activos
+        </span>
       </div>
-      <p class="mt-2.5 text-sm leading-relaxed text-fg-muted sm:text-base">
-        {homelab.valueForItTeam}
-      </p>
+
+      <!-- En desktop (lg), gap-0 conecta exactamente el borde derecho de los blades con el bus de 52px y el borde izquierdo del inspector -->
+      <div
+        data-rack-grid
+        class="mt-5 grid gap-5 lg:grid-cols-[1fr_52px_1.2fr] lg:items-stretch lg:gap-0"
+      >
+        <!-- Columna Izquierda: 4 Blades Clicables -->
+        <div
+          role="tablist"
+          aria-label="Módulos del rack HomeLab"
+          aria-orientation="vertical"
+          class="flex flex-col justify-between gap-3"
+        >
+          {homelab.nodes.map((node, idx) => (
+            <button
+              type="button"
+              role="tab"
+              id={`rack-tab-${node.id}`}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls={`rack-panel-${node.id}`}
+              tabindex={idx === 0 ? 0 : -1}
+              data-rack-blade={node.id}
+              class:list={[
+                'group relative flex w-full items-center justify-between gap-3 rounded-[10px] border px-4 py-3.5 text-left transition-all duration-150',
+                idx === 0
+                  ? 'border-signal bg-dark-well text-dark-ink-primary shadow-md'
+                  : 'border-dark-border bg-dark-canvas/75 text-dark-ink-secondary hover:border-dark-ink-secondary hover:text-dark-ink-primary',
+              ]}
+            >
+              <span class="flex items-center gap-3.5">
+                <!-- LED Físico Naranja Señal -->
+                <span
+                  aria-hidden="true"
+                  data-rack-led
+                  class:list={[
+                    'h-2.5 w-2.5 shrink-0 rounded-full transition-colors',
+                    idx === 0 ? 'bg-signal shadow-[0_0_8px_rgba(255,77,0,0.75)]' : 'bg-dark-border',
+                  ]}
+                />
+                <span>
+                  <span class="block font-mono text-[10px] tracking-wider text-dark-ink-secondary uppercase">
+                    {node.slotCode}
+                  </span>
+                  <span class="mt-0.5 block font-display text-sm font-semibold text-dark-ink-primary sm:text-base">
+                    {node.title}
+                  </span>
+                </span>
+              </span>
+
+              <span class="shrink-0 rounded-[5px] border border-dark-border bg-dark-surface px-2 py-0.5 font-mono text-[11px] text-dark-ink-secondary">
+                {node.tag}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <!-- Bus Backplane Anclado (Desktop): Coordenadas reales sincronizadas borde a borde -->
+        <div
+          data-rack-bus
+          aria-hidden="true"
+          class="relative hidden h-full w-[52px] select-none lg:block"
+        >
+          <svg
+            data-rack-svg
+            viewBox="0 0 52 340"
+            preserveAspectRatio="none"
+            class="h-full w-full overflow-visible"
+            fill="none"
+          >
+            <!-- Trazas pasivas del backplane (se recalculan con coordenadas reales DOM) -->
+            <g data-rack-passive-bus stroke="#2E2E35" stroke-width="1.6">
+              <line x1="26" y1="38" x2="26" y2="302" stroke-dasharray="3 3"></line>
+              <line x1="0" y1="38" x2="26" y2="38"></line>
+              <line x1="0" y1="126" x2="26" y2="126"></line>
+              <line x1="0" y1="214" x2="26" y2="214"></line>
+              <line x1="0" y1="302" x2="26" y2="302"></line>
+              <line x1="26" y1="42" x2="52" y2="42"></line>
+            </g>
+
+            <!-- Traza activa iluminada en Naranja Señal (anclada borde izquierdo x=0 a borde derecho x=52) -->
+            <path
+              data-rack-svg-trace
+              d="M 0 38 L 26 38 L 26 42 L 52 42"
+              stroke="#FF4D00"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+            <circle data-rack-svg-dot cx="0" cy="38" r="3.5" fill="#FF4D00"></circle>
+            <circle data-rack-svg-end cx="52" cy="42" r="3.5" fill="#FF4D00"></circle>
+          </svg>
+        </div>
+
+        <!-- Columna Derecha: Panel Inspector Dinámico -->
+        <div
+          data-rack-inspector
+          class="relative rounded-[12px] border border-dark-border bg-dark-well p-5 sm:p-6"
+        >
+          {homelab.nodes.map((node, idx) => (
+            <div
+              role="tabpanel"
+              id={`rack-panel-${node.id}`}
+              aria-labelledby={`rack-tab-${node.id}`}
+              data-rack-panel={node.id}
+              hidden={idx !== 0}
+              class="flex h-full flex-col justify-between gap-5"
+            >
+              <div>
+                <div
+                  data-rack-inspector-anchor
+                  class="flex flex-wrap items-center justify-between gap-2 border-b border-dark-border pb-3"
+                >
+                  <span class="font-mono text-xs font-medium text-[#FF8A5B]">
+                    {node.slotCode} · Inspector activo
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 font-mono text-[11px] text-dark-ink-primary">
+                    <span class="h-2 w-2 rounded-full bg-led" aria-hidden="true" />
+                    Operativo
+                  </span>
+                </div>
+
+                <h3 class="mt-3.5 font-display text-xl font-bold text-dark-ink-primary">
+                  {node.title}
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-dark-ink-secondary">
+                  {node.description}
+                </p>
+
+                <div class="mt-4">
+                  <p class="font-mono text-[10px] tracking-wider text-dark-ink-secondary uppercase">
+                    Especificaciones del entorno
+                  </p>
+                  <ul class="mt-2 flex flex-wrap gap-1.5">
+                    {node.specs.map((spec) => (
+                      <li class="rounded-[6px] border border-dark-border bg-dark-surface px-2.5 py-1 font-mono text-xs text-dark-ink-primary">
+                        {spec}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="mt-4 border-t border-dark-border pt-3.5">
+                  <p class="font-mono text-[10px] tracking-wider text-dark-ink-secondary uppercase">
+                    Escenarios reales ejecutados
+                  </p>
+                  <ul class="mt-2 space-y-1.5 text-xs leading-relaxed text-dark-ink-secondary sm:text-sm">
+                    {node.realScenarios.map((scenario) => (
+                      <li class="flex items-start gap-2">
+                        <span
+                          class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-signal"
+                          aria-hidden="true"
+                        />
+                        <span>{scenario}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Recuadro destacado: Valor directo para un equipo IT -->
+      <div class="mt-6 rounded-[12px] border border-signal/40 bg-dark-well px-5 py-4">
+        <div class="flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-signal" aria-hidden="true"></span>
+          <p class="font-mono text-xs font-semibold tracking-wider text-dark-ink-primary uppercase">
+            Valor directo para un equipo IT
+          </p>
+        </div>
+        <p class="mt-2 text-sm leading-relaxed text-dark-ink-secondary">{homelab.valueForItTeam}</p>
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  let rackResizeObserver: ResizeObserver | null = null;
+
+  function initHomelabRack(): void {
+    rackResizeObserver?.disconnect();
+    rackResizeObserver = null;
+
+    const rackGrid = document.querySelector<HTMLElement>('[data-rack-grid]');
+    const busBox = document.querySelector<HTMLElement>('[data-rack-bus]');
+    const svg = document.querySelector<SVGSVGElement>('[data-rack-svg]');
+    const passiveGroup = document.querySelector<SVGGElement>('[data-rack-passive-bus]');
+    const svgTrace = document.querySelector<SVGPathElement>('[data-rack-svg-trace]');
+    const svgDot = document.querySelector<SVGCircleElement>('[data-rack-svg-dot]');
+    const svgEnd = document.querySelector<SVGCircleElement>('[data-rack-svg-end]');
+    const inspector = document.querySelector<HTMLElement>('[data-rack-inspector]');
+    const blades = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-rack-blade]'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-rack-panel]'));
+    if (blades.length === 0) return;
+
+    function syncBackplaneGeometry(): void {
+      if (!busBox || !svg || !inspector) return;
+      const busRect = busBox.getBoundingClientRect();
+      if (busRect.width === 0 || busRect.height === 0) return;
+
+      const w = Math.round(busRect.width);
+      const h = Math.round(busRect.height);
+      const midX = Math.round(w / 2);
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+      const bladeCenters = blades.map((b) => {
+        const rect = b.getBoundingClientRect();
+        return Math.round(rect.top - busRect.top + rect.height / 2);
+      });
+
+      const visiblePanel = panels.find((p) => !p.hidden);
+      const anchorEl = visiblePanel?.querySelector<HTMLElement>('[data-rack-inspector-anchor]');
+      const anchorRect = anchorEl?.getBoundingClientRect();
+      const inspectorRect = inspector.getBoundingClientRect();
+      const targetY = anchorRect
+        ? Math.round(anchorRect.top - busRect.top + anchorRect.height / 2)
+        : Math.round(inspectorRect.top - busRect.top + 36);
+
+      if (passiveGroup && bladeCenters.length > 0) {
+        const topY = Math.min(...bladeCenters, targetY);
+        const bottomY = Math.max(...bladeCenters, targetY);
+        const stubs = bladeCenters
+          .map(
+            (cy) =>
+              `<line x1="0" y1="${cy}" x2="${midX}" y2="${cy}" /><circle cx="${midX}" cy="${cy}" r="2.2" fill="#2E2E35" />`,
+          )
+          .join('');
+        passiveGroup.innerHTML = `
+          <line x1="${midX}" y1="${topY}" x2="${midX}" y2="${bottomY}" stroke-dasharray="3 3" />
+          ${stubs}
+          <line x1="${midX}" y1="${targetY}" x2="${w}" y2="${targetY}" />
+        `;
+      }
+
+      const activeIdx = Math.max(
+        0,
+        blades.findIndex((b) => b.getAttribute('aria-selected') === 'true'),
+      );
+      const activeY = bladeCenters[activeIdx] ?? 38;
+
+      // Orthogonal industrial PCB trace with smooth rounded corners
+      const radius = Math.min(8, Math.abs(targetY - activeY) / 2);
+      let d: string;
+      if (Math.abs(targetY - activeY) < 2) {
+        d = `M 0 ${activeY} L ${w} ${targetY}`;
+      } else {
+        const dir = targetY > activeY ? 1 : -1;
+        d = [
+          `M 0 ${activeY}`,
+          `L ${midX - radius} ${activeY}`,
+          `Q ${midX} ${activeY} ${midX} ${activeY + dir * radius}`,
+          `L ${midX} ${targetY - dir * radius}`,
+          `Q ${midX} ${targetY} ${midX + radius} ${targetY}`,
+          `L ${w} ${targetY}`,
+        ].join(' ');
+      }
+
+      svgTrace?.setAttribute('d', d);
+      svgDot?.setAttribute('cx', '0');
+      svgDot?.setAttribute('cy', String(activeY));
+      svgEnd?.setAttribute('cx', String(w));
+      svgEnd?.setAttribute('cy', String(targetY));
+    }
+
+    function activateBlade(targetId: string, focusBlade = false): void {
+      blades.forEach((blade) => {
+        const isSelected = blade.getAttribute('data-rack-blade') === targetId;
+        blade.setAttribute('aria-selected', String(isSelected));
+        blade.tabIndex = isSelected ? 0 : -1;
+        blade.classList.toggle('border-signal', isSelected);
+        blade.classList.toggle('bg-dark-well', isSelected);
+        blade.classList.toggle('text-dark-ink-primary', isSelected);
+        blade.classList.toggle('shadow-md', isSelected);
+        blade.classList.toggle('border-dark-border', !isSelected);
+        blade.classList.toggle('bg-dark-canvas/75', !isSelected);
+        blade.classList.toggle('text-dark-ink-secondary', !isSelected);
+
+        const led = blade.querySelector<HTMLElement>('[data-rack-led]');
+        led?.classList.toggle('bg-signal', isSelected);
+        led?.classList.toggle('shadow-[0_0_8px_rgba(255,77,0,0.75)]', isSelected);
+        led?.classList.toggle('bg-dark-border', !isSelected);
+
+        if (isSelected && focusBlade) {
+          blade.focus();
+        }
+      });
+
+      panels.forEach((panel) => {
+        panel.hidden = panel.getAttribute('data-rack-panel') !== targetId;
+      });
+
+      syncBackplaneGeometry();
+    }
+
+    blades.forEach((blade, index) => {
+      if (blade.dataset.bound === 'true') return;
+      blade.dataset.bound = 'true';
+
+      blade.addEventListener('click', () => {
+        const id = blade.getAttribute('data-rack-blade');
+        if (id) activateBlade(id);
+      });
+
+      blade.addEventListener('keydown', (event) => {
+        if (
+          event.key !== 'ArrowDown' &&
+          event.key !== 'ArrowUp' &&
+          event.key !== 'ArrowRight' &&
+          event.key !== 'ArrowLeft' &&
+          event.key !== 'Home' &&
+          event.key !== 'End'
+        ) {
+          return;
+        }
+        event.preventDefault();
+        const isNext = event.key === 'ArrowDown' || event.key === 'ArrowRight';
+        const nextIndex =
+          event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? blades.length - 1
+              : (index + (isNext ? 1 : -1) + blades.length) % blades.length;
+        const nextId = blades[nextIndex]?.getAttribute('data-rack-blade');
+        if (nextId) activateBlade(nextId, true);
+      });
+    });
+
+    syncBackplaneGeometry();
+
+    if (rackGrid && 'ResizeObserver' in window) {
+      rackResizeObserver = new ResizeObserver(() => {
+        syncBackplaneGeometry();
+      });
+      rackResizeObserver.observe(rackGrid);
+    }
+  }
+
+  document.addEventListener('astro:page-load', initHomelabRack);
+</script>

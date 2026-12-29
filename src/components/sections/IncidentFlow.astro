@@ -1,0 +1,228 @@
+---
+import { profileData } from '../../data/profile';
+import { incidentFlowStages } from '../../data/softSkills';
+---
+
+<section
+  id="como-trabajo"
+  aria-labelledby="como-trabajo-heading"
+  class="border-b border-border py-14 sm:py-18"
+>
+  <div class="mx-auto max-w-6xl px-5 sm:px-6">
+    <!-- Cabecera sobria sin prefijos sci-fi -->
+    <div class="grid gap-4 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-7">
+        <p class="font-mono text-xs font-medium tracking-wider text-accent uppercase">
+          Metodología de intervención
+        </p>
+        <h2
+          id="como-trabajo-heading"
+          class="mt-1.5 font-display text-2xl font-bold tracking-tight text-fg sm:text-3xl"
+        >
+          Así afronto una incidencia
+        </h2>
+      </div>
+      <p class="text-sm leading-relaxed text-fg-muted lg:col-span-5">
+        Conecto diagnóstico técnico de raíz con comunicación tranquila hacia las personas afectadas:
+        aislar variables, explicar sin jerga, resolver bajo presión y documentar cada solución.
+      </p>
+    </div>
+
+    <!-- Chasis de 4 Estaciones de Trabajo -->
+    <div class="hw-module mt-8 overflow-hidden p-4 sm:p-6">
+      <!-- Barra Superior de Pulsadores Físicos con LEDs en Naranja Señal -->
+      <div
+        role="tablist"
+        aria-label="Fases de resolución de una incidencia técnica"
+        class="hw-well grid grid-cols-2 gap-1.5 p-1.5 sm:grid-cols-4"
+      >
+        {incidentFlowStages.map((stage, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`incident-tab-${stage.id}`}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-controls={`incident-panel-${stage.id}`}
+            tabindex={idx === 0 ? 0 : -1}
+            data-incident-tab={stage.id}
+            class:list={[
+              'flex items-center justify-between gap-2 rounded-[7px] px-3.5 py-2.5 text-left transition-all duration-150',
+              idx === 0
+                ? 'border border-border-strong bg-surface text-fg shadow-2xs'
+                : 'border border-transparent text-fg-muted hover:text-fg',
+            ]}
+          >
+            <span class="flex items-center gap-2">
+              <span class="font-mono text-xs font-semibold text-accent">{stage.stepNumber}</span>
+              <span class="font-display text-sm font-semibold">{stage.shortLabel}</span>
+            </span>
+            <span
+              aria-hidden="true"
+              data-incident-led
+              class:list={[
+                'h-2 w-2 shrink-0 rounded-full transition-colors',
+                idx === 0 ? 'bg-signal' : 'bg-border-strong',
+              ]}
+            />
+          </button>
+        ))}
+      </div>
+
+      <!-- Barra de progreso mecánico de 4 segmentos -->
+      <div aria-hidden="true" class="mt-3 grid grid-cols-4 gap-1.5 px-0.5">
+        {incidentFlowStages.map((stage, idx) => (
+          <span
+            data-incident-bar={stage.id}
+            class:list={[
+              'h-1 rounded-full transition-colors duration-150',
+              idx === 0 ? 'bg-signal' : 'bg-border',
+            ]}
+          />
+        ))}
+      </div>
+
+      <!-- Paneles Divididos (Acción Técnica vs Competencia Humana & Respaldo Real) -->
+      <div class="mt-5 grid">
+        {incidentFlowStages.map((stage, idx) => (
+          <div
+            role="tabpanel"
+            id={`incident-panel-${stage.id}`}
+            aria-labelledby={`incident-tab-${stage.id}`}
+            data-incident-panel={stage.id}
+            hidden={idx !== 0}
+            class="grid gap-5 lg:grid-cols-2"
+          >
+            <!-- Columna Izquierda: Acción Técnica -->
+            <div class="flex flex-col justify-between rounded-[12px] border border-border bg-surface-muted/50 p-5">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-[11px] font-medium tracking-wider text-accent-cyan uppercase">
+                    Acción técnica · Fase {stage.stepNumber}
+                  </span>
+                </div>
+
+                <h3 class="mt-2 font-display text-lg font-bold text-fg">
+                  {stage.technicalHeading}
+                </h3>
+
+                <p class="mt-2 text-sm leading-relaxed text-fg-muted">{stage.technicalSummary}</p>
+              </div>
+
+              <ul
+                aria-label={`Etiquetas técnicas en fase ${stage.shortLabel}`}
+                class="mt-4 flex flex-wrap gap-1.5 border-t border-border pt-3.5"
+              >
+                {stage.technicalTags.map((tag) => (
+                  <li class="rounded-[6px] border border-border bg-surface px-2.5 py-1 font-mono text-[11px] font-medium text-fg">
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <!-- Columna Derecha: Competencia Humana y Respaldo Real -->
+            <div class="flex flex-col justify-between rounded-[12px] border border-border bg-surface p-5">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-mono text-[11px] font-medium tracking-wider text-accent uppercase">
+                    Competencia humana & evidencia
+                  </span>
+                  <span class="rounded-[6px] border border-accent/30 bg-signal-tint px-2 py-0.5 font-mono text-[11px] font-medium text-accent dark:bg-signal/15">
+                    {stage.realContextBadge}
+                  </span>
+                </div>
+
+                <h3 class="mt-2 font-display text-lg font-bold text-fg">{stage.humanHeading}</h3>
+                <p class="mt-0.5 font-mono text-xs font-medium text-fg-muted">
+                  {stage.humanSubtitle}
+                </p>
+
+                <p class="mt-2.5 text-sm leading-relaxed text-fg-muted">{stage.humanEvidence}</p>
+              </div>
+
+              <p class="mt-4 border-t border-border pt-3 font-mono text-[11px] text-fg-muted">
+                Criterio base: {profileData.valueProposition.split('.')[0]}.
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initIncidentFlow(): void {
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-incident-tab]'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-incident-panel]'));
+    const bars = Array.from(document.querySelectorAll<HTMLElement>('[data-incident-bar]'));
+    if (tabs.length === 0) return;
+
+    function activateStage(targetId: string, focusTab = false): void {
+      const targetIndex = tabs.findIndex((t) => t.getAttribute('data-incident-tab') === targetId);
+
+      tabs.forEach((tab) => {
+        const isSelected = tab.getAttribute('data-incident-tab') === targetId;
+        tab.setAttribute('aria-selected', String(isSelected));
+        tab.tabIndex = isSelected ? 0 : -1;
+        tab.classList.toggle('border-border-strong', isSelected);
+        tab.classList.toggle('bg-surface', isSelected);
+        tab.classList.toggle('text-fg', isSelected);
+        tab.classList.toggle('shadow-2xs', isSelected);
+        tab.classList.toggle('border-transparent', !isSelected);
+        tab.classList.toggle('text-fg-muted', !isSelected);
+
+        const led = tab.querySelector<HTMLElement>('[data-incident-led]');
+        led?.classList.toggle('bg-signal', isSelected);
+        led?.classList.toggle('bg-border-strong', !isSelected);
+
+        if (isSelected && focusTab) {
+          tab.focus();
+        }
+      });
+
+      bars.forEach((bar, idx) => {
+        const isLit = idx <= targetIndex;
+        bar.classList.toggle('bg-signal', isLit);
+        bar.classList.toggle('bg-border', !isLit);
+      });
+
+      panels.forEach((panel) => {
+        const matches = panel.getAttribute('data-incident-panel') === targetId;
+        panel.hidden = !matches;
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      if (tab.dataset.bound === 'true') return;
+      tab.dataset.bound = 'true';
+
+      tab.addEventListener('click', () => {
+        const id = tab.getAttribute('data-incident-tab');
+        if (id) activateStage(id);
+      });
+
+      tab.addEventListener('keydown', (event) => {
+        if (
+          event.key !== 'ArrowRight' &&
+          event.key !== 'ArrowLeft' &&
+          event.key !== 'Home' &&
+          event.key !== 'End'
+        ) {
+          return;
+        }
+        event.preventDefault();
+        const nextIndex =
+          event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? tabs.length - 1
+              : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        const nextId = tabs[nextIndex]?.getAttribute('data-incident-tab');
+        if (nextId) activateStage(nextId, true);
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initIncidentFlow);
+</script>

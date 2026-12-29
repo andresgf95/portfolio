@@ -4,26 +4,59 @@ import { siteConfig } from '../../data/site';
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="border-t border-border bg-surface/60 print:hidden">
-  <div class="mx-auto max-w-5xl px-6 py-10">
-    <div class="flex flex-col justify-between gap-8 md:flex-row md:items-start">
-      <div class="max-w-md">
-        <div class="flex items-center gap-2">
-          <span class="h-2 w-2 rounded-full bg-accent-dot" aria-hidden="true"></span>
-          <span class="text-sm font-semibold tracking-tight text-fg">
+<footer class="bg-dot-matrix-dark border-t border-dark-border bg-dark-canvas text-dark-ink-primary print:hidden">
+  <div class="mx-auto max-w-6xl px-5 py-12 sm:px-6">
+    <div class="grid gap-8 md:grid-cols-[1.45fr_1fr_auto] md:items-start">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            class="flex h-7 w-7 items-center justify-center rounded-[7px] border border-dark-border bg-dark-surface"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 6.5L19 18.5H5L12 6.5Z"
+                stroke="#F4F4F0"
+                stroke-width="2"
+                stroke-linejoin="round"
+              ></path>
+              <path
+                d="M8.5 15.2H15.5"
+                stroke="#F4F4F0"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              ></path>
+              <circle cx="12" cy="5.5" r="2.2" fill="#FF4D00"></circle>
+            </svg>
+          </span>
+          <span class="font-display text-base font-bold tracking-tight text-dark-ink-primary">
             {siteConfig.brandName} · {siteConfig.fullName}
           </span>
         </div>
-        <p class="mt-2 text-sm text-fg-muted">
-          {siteConfig.roleSummary}. {siteConfig.location} / Remoto.
+
+        <p class="mt-2.5 max-w-md text-sm leading-relaxed text-dark-ink-secondary">
+          {siteConfig.roleSummary}.
         </p>
+
+        <div class="mt-4 inline-flex flex-wrap items-center gap-2 rounded-[8px] border border-dark-border bg-dark-well px-3 py-1.5 font-mono text-[11px] text-dark-ink-secondary">
+          <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+            <span class="led-pulse absolute inline-flex h-full w-full rounded-full bg-led"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-led"></span>
+          </span>
+          <span class="font-medium text-dark-ink-primary">Santiago de Compostela · Remoto</span>
+          <span aria-hidden="true">·</span>
+          <span>Sin cookies ni rastreadores</span>
+        </div>
       </div>
 
-      <div class="flex flex-wrap gap-x-8 gap-y-4 text-sm">
-        <nav aria-label="Enlaces de pie de página" class="flex flex-wrap gap-x-5 gap-y-2">
+      <div>
+        <p class="font-mono text-xs font-medium tracking-wider text-dark-ink-primary uppercase">
+          Canales directos
+        </p>
+        <nav aria-label="Enlaces de pie de página" class="mt-3 flex flex-col gap-2 text-sm">
           <a
             href={`mailto:${siteConfig.email}`}
-            class="font-mono text-xs text-fg-muted transition-colors duration-150 hover:text-accent"
+            class="font-mono text-xs text-dark-ink-secondary transition-colors duration-150 hover:text-dark-ink-primary"
           >
             {siteConfig.email}
           </a>
@@ -31,34 +64,50 @@ const currentYear = new Date().getFullYear();
             href={siteConfig.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-fg-muted transition-colors duration-150 hover:text-fg"
+            class="text-dark-ink-secondary transition-colors duration-150 hover:text-dark-ink-primary"
           >
-            GitHub
+            GitHub · github.com/andresgf95 ↗
           </a>
           <a
             href={siteConfig.linkedinUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-fg-muted transition-colors duration-150 hover:text-fg"
+            class="text-dark-ink-secondary transition-colors duration-150 hover:text-dark-ink-primary"
           >
-            LinkedIn
+            LinkedIn · andres-gonzalez-fernandez ↗
           </a>
           <a
             href={siteConfig.cvPrintPath}
-            class="text-fg-muted transition-colors duration-150 hover:text-fg"
+            class="text-dark-ink-secondary transition-colors duration-150 hover:text-dark-ink-primary"
           >
-            CV Web
+            Currículum Web / Impresión (/cv)
           </a>
         </nav>
       </div>
+
+      <div class="flex flex-col items-start gap-2.5 md:items-end">
+        <button
+          type="button"
+          data-open-command-palette
+          class="inline-flex items-center gap-2 rounded-[8px] border border-dark-border bg-dark-surface px-3.5 py-2 font-mono text-xs font-medium text-dark-ink-primary transition-colors hover:border-signal"
+        >
+          <span>Paleta de comandos</span>
+          <kbd
+            aria-hidden="true"
+            class="rounded border border-dark-border bg-dark-well px-1.5 py-0.5 text-[10px] text-dark-ink-secondary"
+          >
+            Ctrl K
+          </kbd>
+        </button>
+      </div>
     </div>
 
-    <div class="mt-8 flex flex-col justify-between gap-2 border-t border-border pt-6 text-xs text-fg-muted sm:flex-row sm:items-center">
+    <div class="mt-10 flex flex-col justify-between gap-2 border-t border-dark-border pt-6 text-xs text-dark-ink-secondary sm:flex-row sm:items-center">
       <p>
         © {currentYear} {siteConfig.fullName}.
       </p>
       <p class="font-mono text-[11px]">
-        Estático con Astro · Tipografías locales · Sin cookies ni rastreadores
+        Astro 5 SSG · Tailwind CSS v4 · Tipografías locales WOFF2 · WCAG 2.1 AA
       </p>
     </div>
   </div>

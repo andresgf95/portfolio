@@ -1,181 +1,237 @@
 ---
-import { getCollection } from 'astro:content';
 import Button from '../components/ui/Button.astro';
-import { educationAndCertifications, workExperience } from '../data/experience';
-import { profileData } from '../data/profile';
 import { siteConfig } from '../data/site';
-import { technicalSkillDomains } from '../data/skills';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const allProjects = await getCollection('projects');
-const projects = [...allProjects].sort((a, b) => a.data.order - b.data.order);
+const cvProfileSummary =
+  'Técnico IT con perfil multidisciplinar enfocado en soporte a usuarios, administración de sistemas (Linux/Windows), redes locales y desarrollo web moderno (DAW). Combino método analítico de diagnóstico por descarte sistemático, capacidad demostrada de resolución bajo presión en entornos de alta demanda y comunicación clara orientada a las personas.';
+
+const cvExperience = [
+  {
+    role: 'Operaciones Logísticas',
+    organization: 'Leroy Merlín',
+    period: '2025 – 2026',
+    bullets: [
+      'Gestión operativa en software de BackOffice y terminales de radiofrecuencia (RF) para control de existencias, verificación de entradas y resolución de descuadres físicos y documentales.',
+      'Coordinación continua con el portal de tránsito interno en turnos rotativos, asegurando sincronización de flujos y cumplimiento de métricas de tiempo y calidad.',
+    ],
+  },
+  {
+    role: 'Operativa Logística y Fulfillment',
+    organization: 'DHL / MediaMarkt',
+    period: '2026',
+    bullets: [
+      'Procesamiento de expediciones, clasificación y verificación de trazabilidad de stock bajo cumplimiento estricto de Acuerdos de Nivel de Servicio (SLAs) en picos de demanda.',
+      'Detección temprana de anomalías en etiquetado e incidencias en el sistema de expedición, documentando y coordinando soluciones ágiles con supervisión.',
+    ],
+  },
+  {
+    role: 'Administrativo de Tráfico y Soporte a Usuarios',
+    organization: 'Monbus',
+    period: '2022',
+    bullets: [
+      'Soporte técnico N1 directo a conductores y personal administrativo: configuración de smartphones corporativos, hardware de oficina, periféricos e impresoras en red.',
+      'Resolución de bloqueos en software interno de gestión, registro en bases corporativas e intermediación con los equipos de sistemas centrales para incidencias complejas.',
+    ],
+  },
+  {
+    role: 'Marketing Digital y Posicionamiento Web',
+    organization: 'TCI Galicia / Concello de Lugo',
+    period: '2019 – 2021',
+    bullets: [
+      'Mantenimiento técnico y actualización de portales web municipales (proyecto Arqueolucus), optimización de indexabilidad, compresión de activos y auditorías de rendimiento SEO técnico.',
+    ],
+  },
+] as const;
+
+const cvProjects = [
+  {
+    name: 'Netwatch',
+    stack: 'JavaScript/TypeScript · Node.js · Shell · Tailwind CSS',
+    summary:
+      'Herramienta visual de sondeo LAN para mapear hosts activos, estado de conectividad, latencias ICMP y puertos básicos.',
+  },
+  {
+    name: 'LogLens',
+    stack: 'Bash · Python/Node.js · Regex · Markdown',
+    summary:
+      'Utilidad de parseo, depuración y filtrado automatizado de registros de sistema por criticidad (INFO, WARN, ERROR).',
+  },
+  {
+    name: 'Halla',
+    stack: 'Astro · TypeScript · Tailwind CSS · SQL relacional',
+    summary:
+      'Plataforma web comunitaria de donación e intercambio local sin fricciones comerciales con arquitectura modular y SQL.',
+  },
+  {
+    name: 'Extensión en Chrome Web Store (v1.1)',
+    stack: 'JavaScript Vanilla · Manifest V3 · WebExtensions API · HTML/CSS',
+    summary:
+      'Extensión ligera publicada y validada en tienda oficial con permisos acotados, evolucionada de v1.0 a v1.1 en uso real.',
+  },
+  {
+    name: 'HomeLab Operativo',
+    stack: 'Fedora Workstation · Windows 11 Pro · VirtualBox · Debian 13 · Docker',
+    summary:
+      'Estación dual-boot, laboratorio aislado en VirtualBox (Debian 13 Server, Kali Linux, Windows), contenedores Docker y USB multi-boot de rescate y diagnóstico de hardware.',
+  },
+] as const;
+
+const publicPortfolioSite = (() => {
+  if (!Astro.site) return null;
+  const host = Astro.site.hostname.toLowerCase();
+  if (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host.endsWith('.localhost') ||
+    host.includes('example')
+  ) {
+    return null;
+  }
+  const cleanPath = Astro.site.pathname.replace(/\/+$/, '');
+  return {
+    href: Astro.site.toString(),
+    display: `${Astro.site.host}${cleanPath}`,
+  };
+})();
+
+const cvCompetencies = [
+  {
+    domain: 'Soporte IT y Sistemas',
+    items:
+      'Diagnóstico y ensamblaje de hardware PC, Windows 11 Pro, Fedora Linux, smartphones corporativos, impresoras en red, gestión de permisos, terminal Bash y documentación técnica.',
+  },
+  {
+    domain: 'Redes, Virtualización y Entornos',
+    items:
+      'Topologías LAN, IPv4, DHCP, DNS, diagnóstico con ping, traceroute, netstat y nmap, SSH, VirtualBox con Debian 13 Server y Kali Linux, y contenedores Docker.',
+  },
+  {
+    domain: 'Desarrollo Web y Datos',
+    items:
+      'HTML5 semántico, CSS3, Tailwind CSS, JavaScript, TypeScript, Astro, Java POO, SQL relacional en PostgreSQL y MySQL, Git/GitHub y SEO técnico.',
+  },
+] as const;
 ---
 
 <BaseLayout
-  title="Currículum Vitae — Andrés González Fernández | Soporte IT, Sistemas y Desarrollo Web"
-  description="Currículum Vitae técnico de Andrés González Fernández (Agonzalez): Soporte Técnico IT, Administración de Sistemas Linux/Windows, Redes y Desarrollo Web en Santiago de Compostela."
+  title="Currículum Vitae — Andrés González Fernández | Soporte Técnico IT, Sistemas y Desarrollo Web"
+  description="Currículum Vitae técnico en 1 página A4 ATS de Andrés González Fernández: Soporte Técnico IT, Sistemas Linux/Windows, Redes y Desarrollo Web en Santiago de Compostela."
   canonicalPath="/cv"
 >
-  <div class="mx-auto max-w-4xl px-6 py-10 print:max-w-none print:p-0">
-    <div class="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 print:hidden">
+  <div class="cv-page-shell mx-auto max-w-[216mm] px-4 py-8 sm:px-6 sm:py-10">
+    <!-- Barra de acciones web (oculta estrictamente en impresión y generación PDF) -->
+    <div
+      data-cv-control-bar
+      class="cv-control-bar hw-module mb-6 flex flex-wrap items-center justify-between gap-3 p-3.5 sm:p-4 print:hidden"
+    >
       <a
         href="/"
-        class="inline-flex items-center gap-2 font-mono text-xs font-medium text-fg-muted transition-colors duration-150 hover:text-accent"
+        class="btn-tactile inline-flex items-center gap-2 border border-border-strong bg-surface px-3 py-1.5 font-mono text-xs font-medium text-fg hover:border-fg"
       >
         <span aria-hidden="true">←</span>
-        <span>Volver al inicio</span>
+        <span>Volver</span>
       </a>
 
       <div class="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           data-print-cv
-          class="inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface-muted px-3.5 py-2 font-mono text-xs font-medium text-fg transition-colors duration-150 hover:border-accent hover:text-accent"
+          class="btn-tactile inline-flex items-center gap-2 border border-border-strong bg-surface px-3.5 py-2 font-mono text-xs font-medium text-fg hover:border-fg"
         >
-          <span>Imprimir vista</span>
+          <span>Imprimir</span>
         </button>
 
         <Button href={siteConfig.cvPdfPath} variant="primary" download>
           <span>Descargar PDF</span>
+          <span aria-hidden="true">↓</span>
         </Button>
       </div>
     </div>
 
-    <article class="cv-sheet rounded-2xl border border-border bg-surface p-8 sm:p-10 print:rounded-none print:border-0 print:bg-white print:p-0 print:text-black">
-      <header class="border-b border-border pb-6 print:border-gray-300">
-        <h1 class="text-3xl font-bold tracking-tight text-fg print:text-2xl print:text-black">
-          {siteConfig.fullName}
+    <!-- Hoja Editorial Neo-Hardware 100% ATS-Friendly calibrada a 1 sola página A4 exacta -->
+    <article data-cv-sheet class="cv-sheet hw-module overflow-hidden bg-surface p-6 text-fg sm:p-9">
+      <!-- Filete técnico industrial superior de 3px en Naranja Señal -->
+      <div aria-hidden="true" class="cv-top-rule mb-4 h-[3px] w-full bg-signal"></div>
+
+      <!-- Encabezado Formal Limpio (sin alias AGONZALEZ, sin teléfono ni cláusulas geográficas) -->
+      <header class="cv-header border-b border-border pb-3">
+        <h1 class="cv-name font-display text-2xl font-bold tracking-tight text-fg sm:text-[1.75rem]">
+          Andrés González Fernández
         </h1>
-        <p class="mt-1.5 font-mono text-sm font-medium text-accent-cyan print:text-xs print:text-gray-800">
-          {siteConfig.roleSummary}
+        <p class="cv-subtitle mt-0.5 font-display text-sm font-semibold text-accent-cyan sm:text-[0.95rem]">
+          Soporte Técnico IT · Sistemas, Redes y Desarrollo Web
         </p>
 
-        <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-xs text-fg-muted print:text-[11px] print:text-gray-700">
-          <li>Santiago de Compostela, Galicia (Presencial / Remoto)</li>
-          <li>
-            <a href={`mailto:${siteConfig.email}`} class="hover:text-accent print:text-black">
-              {siteConfig.email}
-            </a>
-          </li>
-          <li>
-            <a
-              href={siteConfig.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hover:text-accent print:text-black"
-            >
-              github.com/andresgf95
-            </a>
-          </li>
-          <li>
-            <a
-              href={siteConfig.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hover:text-accent print:text-black"
-            >
-              linkedin.com/in/andres-gonzalez-fernandez
-            </a>
-          </li>
-        </ul>
+        <p class="cv-contact-strip mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-fg-muted">
+          <span>Santiago de Compostela · Remoto</span>
+          <span aria-hidden="true">·</span>
+          <a href={`mailto:${siteConfig.email}`} class="cv-link text-fg hover:text-accent">
+            {siteConfig.email}
+          </a>
+          {publicPortfolioSite && (
+            <>
+              <span aria-hidden="true">·</span>
+              <a
+                href={publicPortfolioSite.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cv-link text-fg hover:text-accent"
+              >
+                {publicPortfolioSite.display}
+              </a>
+            </>
+          )}
+          <span aria-hidden="true">·</span>
+          <a
+            href={siteConfig.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="cv-link text-fg hover:text-accent"
+          >
+            linkedin.com/in/andres-gonzalez-fernandez
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href={siteConfig.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="cv-link text-fg hover:text-accent"
+          >
+            github.com/andresgf95
+          </a>
+        </p>
       </header>
 
-      <section aria-labelledby="cv-perfil" class="mt-6">
-        <h2
-          id="cv-perfil"
-          class="font-mono text-xs font-bold tracking-wider text-accent uppercase print:text-black"
-        >
+      <!-- Bloque 1: Perfil Profesional -->
+      <section aria-labelledby="cv-perfil" class="cv-section mt-4">
+        <h2 id="cv-perfil" class="cv-section-title">
           Perfil Profesional
         </h2>
-        <p class="mt-2 text-sm leading-relaxed text-fg-muted print:text-xs print:text-gray-800">
-          {profileData.valueProposition}
+        <p class="cv-body-text mt-2 text-xs leading-relaxed text-fg-muted sm:text-[0.82rem]">
+          {cvProfileSummary}
         </p>
       </section>
 
-      <section aria-labelledby="cv-capacidades" class="mt-7">
-        <h2
-          id="cv-capacidades"
-          class="font-mono text-xs font-bold tracking-wider text-accent uppercase print:text-black"
-        >
-          Capacidades Técnicas
+      <!-- Bloque 2: Experiencia Laboral Relevante -->
+      <section aria-labelledby="cv-experiencia" class="cv-section mt-4">
+        <h2 id="cv-experiencia" class="cv-section-title">
+          Experiencia Laboral Relevante
         </h2>
-        <div class="mt-3 space-y-3">
-          {technicalSkillDomains.map((domain) => (
-            <div class="cv-avoid-break">
-              <h3 class="text-sm font-semibold text-fg print:text-xs print:text-black">
-                {domain.area}
-              </h3>
-              <p class="mt-0.5 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
-                {domain.competencies.join('. ')}.
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="cv-proyectos" class="mt-7">
-        <h2
-          id="cv-proyectos"
-          class="font-mono text-xs font-bold tracking-wider text-accent uppercase print:text-black"
-        >
-          Proyectos Técnicos y Laboratorio
-        </h2>
-        <div class="mt-3 space-y-3.5">
-          {projects.map((project) => (
+        <div class="cv-stack-md mt-2 space-y-3">
+          {cvExperience.map((item) => (
             <div class="cv-avoid-break">
               <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 class="text-sm font-semibold text-fg print:text-xs print:text-black">
-                  {project.data.title}
+                <h3 class="cv-item-title font-display text-[0.85rem] font-bold text-fg">
+                  {item.role} — <span class="font-semibold">{item.organization}</span>
                 </h3>
-                <span class="font-mono text-[11px] text-fg-muted print:text-gray-700">
-                  {project.data.stack.join(' · ')}
-                </span>
-              </div>
-              <p class="mt-0.5 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
-                {project.data.solution}
-              </p>
-            </div>
-          ))}
-
-          <div class="cv-avoid-break">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 class="text-sm font-semibold text-fg print:text-xs print:text-black">
-                {profileData.homelab.title}
-              </h3>
-              <span class="font-mono text-[11px] text-fg-muted print:text-gray-700">
-                Fedora · Windows 11 Pro · VirtualBox · Debian 13 · Docker
-              </span>
-            </div>
-            <p class="mt-0.5 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
-              Estación dual-boot Fedora Workstation / Windows 11 Pro, virtualización local aislada
-              en VirtualBox (Debian 13 Server, Kali Linux, Windows), contenedores Docker y soporte
-              USB multi-boot de diagnóstico de hardware y rescate.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="cv-experiencia" class="mt-7">
-        <h2
-          id="cv-experiencia"
-          class="font-mono text-xs font-bold tracking-wider text-accent uppercase print:text-black"
-        >
-          Experiencia Profesional
-        </h2>
-        <div class="mt-3 space-y-4">
-          {workExperience.map((item) => (
-            <div class="cv-avoid-break">
-              <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 class="text-sm font-semibold text-fg print:text-xs print:text-black">
-                  {item.role} — {item.organization}
-                </h3>
-                <span class="font-mono text-xs text-fg-muted print:text-[11px] print:text-gray-700">
+                <span class="cv-meta font-mono text-[11px] font-medium text-fg-muted">
                   {item.period}
                 </span>
               </div>
-              <ul class="mt-1 list-disc space-y-1 pl-4 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
-                {item.highlights.map((highlight) => (
-                  <li>{highlight}</li>
+              <ul class="cv-bullets mt-0.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-fg-muted">
+                {item.bullets.map((bullet) => (
+                  <li>{bullet}</li>
                 ))}
               </ul>
             </div>
@@ -183,67 +239,68 @@ const projects = [...allProjects].sort((a, b) => a.data.order - b.data.order);
         </div>
       </section>
 
-      <section aria-labelledby="cv-formacion" class="mt-7">
-        <h2
-          id="cv-formacion"
-          class="font-mono text-xs font-bold tracking-wider text-accent uppercase print:text-black"
-        >
-          Formación Académica y Certificaciones
+      <!-- Bloque 3: Proyectos Técnicos y Laboratorio Personal -->
+      <section aria-labelledby="cv-proyectos" class="cv-section mt-4">
+        <h2 id="cv-proyectos" class="cv-section-title">
+          Proyectos Técnicos y Laboratorio Personal
         </h2>
-        <div class="mt-3 space-y-3">
-          {educationAndCertifications.map((edu) => (
+        <div class="cv-stack-sm mt-2 space-y-2">
+          {cvProjects.map((proj) => (
             <div class="cv-avoid-break">
               <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 class="text-sm font-semibold text-fg print:text-xs print:text-black">
-                  {edu.title}
+                <h3 class="cv-item-title font-display text-[0.83rem] font-bold text-fg">
+                  {proj.name}
                 </h3>
-                {edu.status && (
-                  <span class="font-mono text-xs text-accent print:text-[11px] print:text-gray-700">
-                    {edu.status}
-                  </span>
-                )}
+                <span class="cv-meta font-mono text-[10.5px] text-fg-muted">{proj.stack}</span>
               </div>
-              {edu.institution && (
-                <p class="font-mono text-xs text-fg-muted print:text-[11px] print:text-gray-700">
-                  {edu.institution}
-                </p>
-              )}
-              {edu.description && (
-                <p class="mt-0.5 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
-                  {edu.description}
-                </p>
-              )}
-              {edu.completedModules && (
-                <p class="mt-1 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
-                  <strong class="font-semibold text-fg print:text-black">Módulos superados:</strong>{' '}
-                  {edu.completedModules.join(', ')}.
-                </p>
-              )}
-              {edu.currentModules && (
-                <p class="mt-0.5 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
-                  <strong class="font-semibold text-fg print:text-black">Módulos en curso:</strong>{' '}
-                  {edu.currentModules.join(', ')}.
-                </p>
-              )}
+              <p class="cv-body-text text-xs leading-relaxed text-fg-muted">{proj.summary}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section aria-labelledby="cv-idiomas" class="mt-7">
-        <h2
-          id="cv-idiomas"
-          class="font-mono text-xs font-bold tracking-wider text-accent uppercase print:text-black"
-        >
-          Idiomas
+      <!-- Bloque 4: Competencias Técnicas Estructuradas -->
+      <section aria-labelledby="cv-competencias" class="cv-section mt-4">
+        <h2 id="cv-competencias" class="cv-section-title">
+          Competencias Técnicas
         </h2>
-        <ul class="mt-2 space-y-1 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
-          {profileData.languages.map((lang) => (
-            <li>
-              <strong class="font-semibold text-fg print:text-black">{lang.language}:</strong>{' '}
-              {lang.level}. {lang.details}
-            </li>
+        <div class="cv-stack-xs mt-2 space-y-1.5 text-xs leading-relaxed text-fg-muted">
+          {cvCompetencies.map((group) => (
+            <p class="cv-body-text cv-avoid-break">
+              <strong class="cv-strong font-semibold text-fg">{group.domain}:</strong> {group.items}
+            </p>
           ))}
+        </div>
+      </section>
+
+      <!-- Bloque 5: Formación Académica, Certificaciones e Idiomas -->
+      <section aria-labelledby="cv-formacion" class="cv-section mt-4">
+        <h2 id="cv-formacion" class="cv-section-title">
+          Formación Académica, Certificaciones e Idiomas
+        </h2>
+        <ul class="cv-bullets cv-stack-xs mt-2 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-fg-muted">
+          <li class="cv-avoid-break">
+            <strong class="cv-strong font-semibold text-fg">
+              CFGS Desarrollo de Aplicaciones Web (DAW)
+            </strong>{' '}
+            — IES San Clemente, Santiago de Compostela (En curso: Programación en Java y Bases de
+            Datos SQL; superados: Sistemas Informáticos, LMSGI, Entornos de Desarrollo, FOL y EIE).
+          </li>
+          <li class="cv-avoid-break">
+            <strong class="cv-strong font-semibold text-fg">
+              Certificado de Profesionalidad Nivel 3 (IFCD0210):
+            </strong>{' '}
+            Desarrollo de Aplicaciones con Tecnologías Web.
+          </li>
+          <li class="cv-avoid-break">
+            <strong class="cv-strong font-semibold text-fg">Certificado de Profesionalidad:</strong>{' '}
+            Marketing y Comunicación.
+          </li>
+          <li class="cv-avoid-break">
+            <strong class="cv-strong font-semibold text-fg">Idiomas:</strong> Castellano (Nativo) ·
+            Gallego (Nativo) · Inglés (Intermedio B1/B2 técnico: lectura fluida de documentación
+            oficial, especificaciones RFC y logs; redacción clara de tickets e incidencias).
+          </li>
         </ul>
       </section>
     </article>
@@ -251,17 +308,185 @@ const projects = [...allProjects].sort((a, b) => a.data.order - b.data.order);
 </BaseLayout>
 
 <script>
-  const printBtn = document.querySelector<HTMLButtonElement>('[data-print-cv]');
-  printBtn?.addEventListener('click', () => {
-    window.print();
-  });
+  function initPrintButton(): void {
+    const printBtn = document.querySelector<HTMLButtonElement>('[data-print-cv]');
+    if (!printBtn || printBtn.dataset.bound === 'true') return;
+    printBtn.dataset.bound = 'true';
+    printBtn.addEventListener('click', () => {
+      window.print();
+    });
+  }
+
+  document.addEventListener('astro:page-load', initPrintButton);
 </script>
 
-<style>
+<style is:global>
+  .cv-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-bottom: 1px solid var(--theme-border);
+    padding-bottom: 0.2rem;
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--theme-fg);
+  }
+
+  .cv-section-title::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 1.5px;
+    background-color: #ff4d00;
+    flex-shrink: 0;
+  }
+
   @media print {
     @page {
       size: A4;
-      margin: 13mm 14mm;
+      margin: 11mm;
+    }
+
+    html,
+    body,
+    main {
+      margin: 0 !important;
+      padding: 0 !important;
+      min-height: 0 !important;
+      height: auto !important;
+      display: block !important;
+      background: #ffffff !important;
+      color: #161618 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .cv-control-bar {
+      display: none !important;
+    }
+
+    .cv-page-shell {
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .cv-sheet {
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: #ffffff !important;
+      color: #161618 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow: visible !important;
+    }
+
+    .cv-top-rule {
+      height: 3px !important;
+      margin-bottom: 9px !important;
+      background-color: #ff4d00 !important;
+    }
+
+    .cv-header {
+      border-bottom: 1px solid #d4d1c7 !important;
+      padding-bottom: 8px !important;
+    }
+
+    .cv-name {
+      font-size: 18pt !important;
+      line-height: 1.12 !important;
+      color: #161618 !important;
+    }
+
+    .cv-subtitle {
+      margin-top: 2.5px !important;
+      font-size: 9.6pt !important;
+      line-height: 1.25 !important;
+      color: #1d4ed8 !important;
+    }
+
+    .cv-contact-strip {
+      margin-top: 5.5px !important;
+      flex-wrap: nowrap !important;
+      white-space: nowrap !important;
+      gap: 3.5px !important;
+      font-size: 6.1pt !important;
+      letter-spacing: -0.02em !important;
+      line-height: 1.25 !important;
+      color: #3f3f46 !important;
+    }
+
+    .cv-link {
+      color: #161618 !important;
+      text-decoration: none !important;
+    }
+
+    .cv-section {
+      margin-top: 10px !important;
+    }
+
+    .cv-section-title {
+      border-bottom: 1px solid #d4d1c7 !important;
+      padding-bottom: 2.5px !important;
+      font-size: 8.2pt !important;
+      letter-spacing: 0.05em !important;
+      color: #161618 !important;
+    }
+
+    .cv-section-title::before {
+      width: 5px !important;
+      height: 5px !important;
+      background-color: #ff4d00 !important;
+    }
+
+    .cv-item-title {
+      font-size: 8.8pt !important;
+      line-height: 1.26 !important;
+      color: #161618 !important;
+    }
+
+    .cv-meta {
+      font-size: 7.5pt !important;
+      line-height: 1.26 !important;
+      color: #3f3f46 !important;
+    }
+
+    .cv-body-text,
+    .cv-bullets {
+      font-size: 8.05pt !important;
+      line-height: 1.38 !important;
+      color: #27272a !important;
+    }
+
+    .cv-strong {
+      color: #161618 !important;
+    }
+
+    .cv-section > .cv-body-text,
+    .cv-section > .cv-bullets,
+    .cv-section > div {
+      margin-top: 4.5px !important;
+    }
+
+    .cv-bullets > * + * {
+      margin-top: 2px !important;
+    }
+
+    .cv-stack-md > * + * {
+      margin-top: 6.5px !important;
+    }
+
+    .cv-stack-sm > * + * {
+      margin-top: 4.8px !important;
+    }
+
+    .cv-stack-xs > * + * {
+      margin-top: 3.5px !important;
     }
 
     .cv-avoid-break {

@@ -43,10 +43,10 @@ export const siteConfig: SiteConfig = {
       'Resolución de problemas técnicos con método, base sólida en sistemas, redes y desarrollo web. Descubre proyectos reales, laboratorio y trayectoria.',
   },
   navItems: [
-    { label: 'Sobre mí', href: '/#sobre-mi' },
-    { label: 'Fortalezas', href: '/#como-trabajo' },
+    { label: 'Método', href: '/#como-trabajo' },
     { label: 'Capacidades', href: '/#capacidades' },
     { label: 'Proyectos', href: '/#proyectos' },
+    { label: 'HomeLab', href: '/#homelab' },
     { label: 'Trayectoria', href: '/#trayectoria' },
     { label: 'Contacto', href: '/#contacto' },
   ],

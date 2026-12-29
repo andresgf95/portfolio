@@ -14,25 +14,26 @@ const auditedRoutes = [
 
 test.describe('WCAG 2.1 AA Accessibility, SEO Metadata, and Performance Budgets', () => {
   for (const route of auditedRoutes) {
-    test(`passes Axe WCAG 2.1 A/AA audit on ${route} in dark and light themes`, async ({
+    test(`passes Axe WCAG 2.1 A/AA audit on ${route} in Light-First default and Dark themes`, async ({
       page,
     }) => {
+      // Even when OS requests dark color-scheme, Light-First v2.1 renders light by default
       await page.emulateMedia({ colorScheme: 'dark' });
       await page.goto(route);
-      await expect(page.locator('html')).toHaveClass(/dark/);
-
-      const darkResults = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze();
-      expect(darkResults.violations).toEqual([]);
-
-      await page.locator('[data-theme-toggle]').first().click();
       await expect(page.locator('html')).not.toHaveClass(/dark/);
 
       const lightResults = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();
       expect(lightResults.violations).toEqual([]);
+
+      await page.locator('[data-theme-toggle]').first().click();
+      await expect(page.locator('html')).toHaveClass(/dark/);
+
+      const darkResults = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      expect(darkResults.violations).toEqual([]);
     });
   }
 
