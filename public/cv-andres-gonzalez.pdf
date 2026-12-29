@@ -1,0 +1,124 @@
+%PDF-1.4
+%âãÏÓ
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+4 0 obj
+<< /Length 5794 >>
+stream
+BT /F2 15.0 Tf 46.00 795.89 Td (ANDRÉS GONZÁLEZ FERNÁNDEZ \(AGONZALEZ\)) Tj ET
+BT /F2 10.2 Tf 46.00 777.39 Td (Perfil Técnico Híbrido · Soporte IT, Sistemas y Desarrollo Web) Tj ET
+BT /F1 8.8 Tf 46.00 763.39 Td (Santiago de Compostela, Galicia \(Presencial / Remoto\)  |  agonzalez.develop@gmail.com) Tj ET
+BT /F1 8.8 Tf 46.00 751.39 Td (GitHub: github.com/andresgf95  |  LinkedIn: linkedin.com/in/andres-gonzalez-fernandez) Tj ET
+BT /F2 9.8 Tf 46.00 733.39 Td (PERFIL PROFESIONAL) Tj ET
+0.75 G 0.6 w 46.00 718.89 m 549.28 718.89 l S 0 G
+BT /F1 9.2 Tf 46.00 711.89 Td (Resuelvo problemas técnicos con método, calma y trato cercano. Combino base sólida en sistemas) Tj ET
+BT /F1 9.2 Tf 46.00 699.29 Td (Linux/Windows, redes y desarrollo web \(DAW\) con experiencia real trabajando bajo presión en) Tj ET
+BT /F1 9.2 Tf 46.00 686.69 Td (entornos operativos y de atención a usuarios. Enfoque empírico basado en aislar variables,) Tj ET
+BT /F1 9.2 Tf 46.00 674.09 Td (reproducir el error, comprobar logs y documentar cada solución.) Tj ET
+BT /F2 9.8 Tf 46.00 656.49 Td (CAPACIDADES TÉCNICAS) Tj ET
+0.75 G 0.6 w 46.00 641.99 m 549.28 641.99 l S 0 G
+BT /F2 9.4 Tf 46.00 634.99 Td (Soporte IT y Sistemas) Tj ET
+BT /F1 9.2 Tf 46.00 622.49 Td (Diagnóstico y ensamblaje de hardware PC, mantenimiento preventivo y correctivo, soporte a) Tj ET
+BT /F1 9.2 Tf 46.00 609.89 Td (usuarios en puestos de trabajo e impresoras, configuración de smartphones corporativos) Tj ET
+BT /F1 9.2 Tf 46.00 597.29 Td (\(Android/iOS\), administración de Windows 11 Pro/Home, estación Linux \(Fedora Workstation\),) Tj ET
+BT /F1 9.2 Tf 46.00 584.69 Td (gestión de permisos, terminal Bash y base de conocimiento.) Tj ET
+BT /F2 9.4 Tf 46.00 569.09 Td (Redes, Virtualización y Entornos) Tj ET
+BT /F1 9.2 Tf 46.00 556.59 Td (Topologías de red local, direccionamiento IPv4, DHCP/DNS, monitorización de hosts en LAN,) Tj ET
+BT /F1 9.2 Tf 46.00 543.99 Td (diagnóstico de red \(ping, traceroute, netstat, nmap básico\), entornos virtualizados en) Tj ET
+BT /F1 9.2 Tf 46.00 531.39 Td (VirtualBox \(Debian 13 Server, Kali Linux, Windows 10/11\) y contenedores Docker para pruebas) Tj ET
+BT /F1 9.2 Tf 46.00 518.79 Td (locales.) Tj ET
+BT /F2 9.4 Tf 46.00 503.19 Td (Desarrollo Web y Datos) Tj ET
+BT /F1 9.2 Tf 46.00 490.69 Td (HTML5 semántico, CSS3 y Tailwind CSS, JavaScript \(ES6+\), TypeScript, Astro, Java \(programación) Tj ET
+BT /F1 9.2 Tf 46.00 478.09 Td (estructurada y POO en DAW\), modelado y consultas SQL \(MySQL / MariaDB / PostgreSQL\), Git/GitHub) Tj ET
+BT /F1 9.2 Tf 46.00 465.49 Td (y SEO técnico.) Tj ET
+BT /F2 9.8 Tf 46.00 447.89 Td (PROYECTOS TÉCNICOS Y LABORATORIO) Tj ET
+0.75 G 0.6 w 46.00 433.39 m 549.28 433.39 l S 0 G
+BT /F1 9.0 Tf 52.00 426.39 Td (- Netwatch \(Monitorización de Red Local — JS/TS, Node.js, Shell, Tailwind CSS\): Herramienta) Tj ET
+BT /F1 9.0 Tf 52.00 414.09 Td (  visual de sondeo LAN que mapea hosts activos, estado de conectividad, latencias y puertos) Tj ET
+BT /F1 9.0 Tf 52.00 401.79 Td (  básicos disponibles.) Tj ET
+BT /F1 9.0 Tf 52.00 389.49 Td (- Halla \(Comunidad Web — Astro, TypeScript, Tailwind CSS, SQL\): Plataforma web comunitaria) Tj ET
+BT /F1 9.0 Tf 52.00 377.19 Td (  enfocada en la publicación ágil y accesible de donaciones e intercambio local.) Tj ET
+BT /F1 9.0 Tf 52.00 364.89 Td (- LogLens y Automatización \(Bash, Python/Node.js, Regex, Markdown\): Utilidad de parseo y) Tj ET
+BT /F1 9.0 Tf 52.00 352.59 Td (  filtrado de trazas de logs por criticidad \(INFO, WARN, ERROR\) guiada por especificaciones) Tj ET
+BT /F1 9.0 Tf 52.00 340.29 Td (  estructuradas.) Tj ET
+BT /F1 9.0 Tf 52.00 327.99 Td (- Extensión en Chrome Web Store \(JS Vanilla, Manifest V3, WebExtensions API\): Extensión) Tj ET
+BT /F1 9.0 Tf 52.00 315.69 Td (  ligera publicada \(v1.0\) e iterada a v1.1 en tienda oficial bajo políticas estrictas de) Tj ET
+BT /F1 9.0 Tf 52.00 303.39 Td (  seguridad y privacidad.) Tj ET
+BT /F1 9.0 Tf 52.00 291.09 Td (- HomeLab Personal: Estación dual-boot Fedora Workstation / Windows 11 Pro, virtualización en) Tj ET
+BT /F1 9.0 Tf 52.00 278.79 Td (  VirtualBox \(Debian 13 Server, Kali Linux, Windows\), contenedores Docker y unidad USB multi-) Tj ET
+BT /F1 9.0 Tf 52.00 266.49 Td (  boot de rescate.) Tj ET
+BT /F2 9.8 Tf 46.00 249.19 Td (EXPERIENCIA PROFESIONAL) Tj ET
+0.75 G 0.6 w 46.00 234.69 m 549.28 234.69 l S 0 G
+BT /F2 9.4 Tf 46.00 227.69 Td (Operaciones Logísticas | Leroy Merlín  \(2025 - 2026\)) Tj ET
+BT /F1 9.0 Tf 52.00 215.19 Td (- Gestión operativa de pedidos, reposición y verificación de entradas en almacén central.) Tj ET
+BT /F1 9.0 Tf 52.00 202.89 Td (- Uso continuo de software de BackOffice, portal de tránsito y terminales de radiofrecuencia) Tj ET
+BT /F1 9.0 Tf 52.00 190.59 Td (  \(RF\), resolviendo descuadres físicos y documentales bajo métricas de tiempo y calidad.) Tj ET
+BT /F2 9.4 Tf 46.00 175.29 Td (Operativa Logística y Fulfillment | DHL / MediaMarkt  \(2026\)) Tj ET
+BT /F1 9.0 Tf 52.00 162.79 Td (- Procesamiento de expediciones, clasificación y verificación de trazabilidad de stock bajo) Tj ET
+BT /F1 9.0 Tf 52.00 150.49 Td (  cumplimiento estricto de SLAs y detección temprana de incidencias en sistema de expedición.) Tj ET
+BT /F2 9.4 Tf 46.00 135.19 Td (Administrativo de Tráfico y Soporte a Usuarios | Monbus  \(2022\)) Tj ET
+BT /F1 9.0 Tf 52.00 122.69 Td (- Atención directa y resolución de incidencias técnicas N1 a conductores y personal) Tj ET
+BT /F1 9.0 Tf 52.00 110.39 Td (  administrativo: smartphones corporativos, bloqueos de software interno, equipos de) Tj ET
+BT /F1 9.0 Tf 52.00 98.09 Td (  sobremesa, periféricos e impresoras en red.) Tj ET
+BT /F1 9.0 Tf 52.00 85.79 Td (- Registro en bases corporativas e intermediación técnica con responsables de sistemas) Tj ET
+BT /F1 9.0 Tf 52.00 73.49 Td (  centrales.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 1632 >>
+stream
+BT /F2 9.4 Tf 46.00 795.89 Td (Marketing Digital y Posicionamiento Web | TCI Galicia / Concello de Lugo  \(2019 - 2021\)) Tj ET
+BT /F1 9.0 Tf 52.00 783.39 Td (- Mantenimiento de portales web municipales \(incluyendo Arqueolucus\), SEO técnico) Tj ET
+BT /F1 9.0 Tf 52.00 771.09 Td (  \(encabezados, compresión de activos, indexabilidad, Search Console y Analytics\) y redacción) Tj ET
+BT /F1 9.0 Tf 52.00 758.79 Td (  técnica.) Tj ET
+BT /F2 9.8 Tf 46.00 741.49 Td (FORMACIÓN ACADÉMICA Y CERTIFICACIONES) Tj ET
+0.75 G 0.6 w 46.00 726.99 m 549.28 726.99 l S 0 G
+BT /F2 9.3 Tf 46.00 719.99 Td (CFGS Desarrollo de Aplicaciones Web \(DAW\) — IES San Clemente, Santiago de Compostela \(En curso\)) Tj ET
+BT /F1 9.0 Tf 52.00 707.49 Td (- Módulos superados: Sistemas Informáticos, Lenguajes de Marcas y SGI, Entornos de) Tj ET
+BT /F1 9.0 Tf 52.00 695.19 Td (  Desarrollo, FOL y EIE.) Tj ET
+BT /F1 9.0 Tf 52.00 682.89 Td (- Módulos en curso: Programación \(Java orientado a objetos\) y Bases de Datos \(Modelado) Tj ET
+BT /F1 9.0 Tf 52.00 670.59 Td (  relacional y SQL\).) Tj ET
+BT /F1 9.0 Tf 52.00 658.29 Td (- Certificado de Profesionalidad Nivel 3 \(IFCD0210\): Desarrollo de Aplicaciones con) Tj ET
+BT /F1 9.0 Tf 52.00 645.99 Td (  Tecnologías Web.) Tj ET
+BT /F1 9.0 Tf 52.00 633.69 Td (- Certificado de Profesionalidad: Marketing y Comunicación.) Tj ET
+BT /F2 9.8 Tf 46.00 616.39 Td (COMPETENCIAS LINGÜÍSTICAS) Tj ET
+0.75 G 0.6 w 46.00 601.89 m 549.28 601.89 l S 0 G
+BT /F1 9.0 Tf 46.00 594.89 Td (Castellano: Nativo  |  Gallego: Nativo  |  Inglés: Intermedio \(B1/B2 funcional para documentación técnica, RFCs, logs y tickets\).) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Title (Currículum Vitae - Andrés González Fernández \(Agonzalez\)) /Author (Andrés González Fernández) /Subject (Perfil Técnico Híbrido: Soporte IT, Sistemas, Redes y Desarrollo Web) >>
+endobj
+9 0 obj
+<< /Type /Catalog /Pages 3 0 R >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000112 00000 n 
+0000000214 00000 n 
+0000000277 00000 n 
+0000006122 00000 n 
+0000006264 00000 n 
+0000007947 00000 n 
+0000008089 00000 n 
+0000008294 00000 n 
+trailer
+<< /Size 10 /Root 9 0 R /Info 8 0 R >>
+startxref
+8343
+%%EOF

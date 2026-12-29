@@ -1,0 +1,150 @@
+---
+import { educationAndCertifications, workExperience } from '../../data/experience';
+import { profileData } from '../../data/profile';
+import { siteConfig } from '../../data/site';
+import Badge from '../ui/Badge.astro';
+import Button from '../ui/Button.astro';
+import Card from '../ui/Card.astro';
+---
+
+<section
+  id="trayectoria"
+  aria-labelledby="trayectoria-heading"
+  class="border-b border-border py-16 sm:py-20"
+>
+  <div class="mx-auto max-w-5xl px-6">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <p class="font-mono text-xs font-medium tracking-wider text-accent-cyan uppercase">
+          06 // Experiencia y Credenciales
+        </p>
+        <h2
+          id="trayectoria-heading"
+          class="mt-2 text-2xl font-bold tracking-tight text-fg sm:text-3xl"
+        >
+          Trayectoria profesional y formación
+        </h2>
+      </div>
+
+      <div class="flex flex-wrap gap-2.5">
+        <Button href={siteConfig.cvPrintPath} variant="secondary">
+          <span>Ver CV imprimible</span>
+        </Button>
+        <Button href={siteConfig.cvPdfPath} variant="ghost" download>
+          <span>Descargar PDF</span>
+        </Button>
+      </div>
+    </div>
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-[1.35fr_1fr]">
+      <div>
+        <h3 class="font-mono text-xs font-semibold tracking-wider text-accent uppercase">
+          Experiencia Profesional
+        </h3>
+
+        <ol class="relative mt-5 space-y-6 border-l border-border pl-6">
+          {workExperience.map((item) => (
+            <li class="relative">
+              <span
+                class="absolute top-1.5 -left-[1.8125rem] h-2.5 w-2.5 rounded-full border-2 border-bg bg-accent-dot"
+                aria-hidden="true"
+              />
+
+              <Card class="p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-mono text-xs font-semibold text-accent">{item.period}</span>
+                  <Badge variant="neutral">{item.domainTag}</Badge>
+                </div>
+
+                <h4 class="mt-2.5 text-base font-semibold tracking-tight text-fg sm:text-lg">
+                  {item.role} <span class="text-fg-muted">· {item.organization}</span>
+                </h4>
+
+                <ul class="mt-3 space-y-2 text-sm leading-relaxed text-fg-muted">
+                  {item.highlights.map((highlight) => (
+                    <li class="flex items-start gap-2">
+                      <span
+                        class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-border-strong"
+                        aria-hidden="true"
+                      />
+                      <span>{highlight}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="space-y-8">
+        <div>
+          <h3 class="font-mono text-xs font-semibold tracking-wider text-accent-cyan uppercase">
+            Formación Académica y Certificaciones
+          </h3>
+
+          <div class="mt-5 space-y-4">
+            {educationAndCertifications.map((edu) => (
+              <Card class="p-5">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <h4 class="text-base font-semibold tracking-tight text-fg">{edu.title}</h4>
+                  {edu.status && <Badge variant="emerald">{edu.status}</Badge>}
+                </div>
+
+                {edu.institution && (
+                  <p class="mt-1 font-mono text-xs text-fg-muted">{edu.institution}</p>
+                )}
+
+                {edu.description && (
+                  <p class="mt-2.5 text-sm leading-relaxed text-fg-muted">{edu.description}</p>
+                )}
+
+                {edu.completedModules && (
+                  <div class="mt-3.5 border-t border-border pt-3">
+                    <p class="font-mono text-[11px] font-semibold tracking-wide text-fg uppercase">
+                      Módulos superados
+                    </p>
+                    <p class="mt-1 text-xs leading-relaxed text-fg-muted">
+                      {edu.completedModules.join(' · ')}
+                    </p>
+                  </div>
+                )}
+
+                {edu.currentModules && (
+                  <div class="mt-3 border-t border-border pt-3">
+                    <p class="font-mono text-[11px] font-semibold tracking-wide text-accent uppercase">
+                      Módulos en curso
+                    </p>
+                    <p class="mt-1 text-xs leading-relaxed text-fg-muted">
+                      {edu.currentModules.join(' · ')}
+                    </p>
+                  </div>
+                )}
+              </Card>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-mono text-xs font-semibold tracking-wider text-accent uppercase">
+            Competencias Lingüísticas
+          </h3>
+
+          <Card class="mt-4 p-5">
+            <dl class="space-y-3.5">
+              {profileData.languages.map((lang) => (
+                <div class="border-b border-border pb-3 last:border-b-0 last:pb-0">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <dt class="text-sm font-semibold text-fg">{lang.language}</dt>
+                    <dd class="font-mono text-xs font-medium text-accent-cyan">{lang.level}</dd>
+                  </div>
+                  <dd class="mt-1 text-xs leading-relaxed text-fg-muted">{lang.details}</dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

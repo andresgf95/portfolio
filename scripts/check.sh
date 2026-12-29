@@ -34,12 +34,18 @@ if [[ "${MODE}" == "full" ]]; then
   echo "==> [4/4] Building static production bundle (pnpm run build)..."
   pnpm run build
 
-  for required_artifact in "dist/index.html" "dist/sitemap-index.xml" "dist/_headers"; do
+  for required_artifact in "dist/index.html" "dist/cv/index.html" "dist/404.html" "dist/cv-andres-gonzalez.pdf" "dist/sitemap-index.xml" "dist/_headers"; do
     if [[ ! -f "${required_artifact}" ]]; then
       echo "ERROR: Expected build artifact '${required_artifact}' is missing." >&2
       exit 1
     fi
   done
+
+  pdf_size="$(wc -c < "dist/cv-andres-gonzalez.pdf")"
+  if (( pdf_size < 1000 || pdf_size > 1048576 )); then
+    echo "ERROR: dist/cv-andres-gonzalez.pdf size (${pdf_size} bytes) outside valid (1KB..1MB) range." >&2
+    exit 1
+  fi
 else
   echo "==> [4/4] Skipping production build in --fast mode."
 fi

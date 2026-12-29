@@ -1,0 +1,272 @@
+---
+import { getCollection } from 'astro:content';
+import Button from '../components/ui/Button.astro';
+import { educationAndCertifications, workExperience } from '../data/experience';
+import { profileData } from '../data/profile';
+import { siteConfig } from '../data/site';
+import { technicalSkillDomains } from '../data/skills';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const allProjects = await getCollection('projects');
+const projects = [...allProjects].sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Currículum Vitae — Andrés González Fernández | Soporte IT, Sistemas y Desarrollo Web"
+  description="Currículum Vitae técnico de Andrés González Fernández (Agonzalez): Soporte Técnico IT, Administración de Sistemas Linux/Windows, Redes y Desarrollo Web en Santiago de Compostela."
+  canonicalPath="/cv"
+>
+  <div class="mx-auto max-w-4xl px-6 py-10 print:max-w-none print:p-0">
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 print:hidden">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 font-mono text-xs font-medium text-fg-muted transition-colors duration-150 hover:text-accent"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Volver al inicio</span>
+      </a>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          data-print-cv
+          class="inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface-muted px-3.5 py-2 font-mono text-xs font-medium text-fg transition-colors duration-150 hover:border-accent hover:text-accent"
+        >
+          <span>Imprimir vista</span>
+        </button>
+
+        <Button href={siteConfig.cvPdfPath} variant="primary" download>
+          <span>Descargar PDF</span>
+        </Button>
+      </div>
+    </div>
+
+    <article class="cv-sheet rounded-2xl border border-border bg-surface p-8 sm:p-10 print:rounded-none print:border-0 print:bg-white print:p-0 print:text-black">
+      <header class="border-b border-border pb-6 print:border-gray-300">
+        <h1 class="text-3xl font-bold tracking-tight text-fg print:text-2xl print:text-black">
+          {siteConfig.fullName}
+        </h1>
+        <p class="mt-1.5 font-mono text-sm font-medium text-accent-cyan print:text-xs print:text-gray-800">
+          {siteConfig.roleSummary}
+        </p>
+
+        <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-xs text-fg-muted print:text-[11px] print:text-gray-700">
+          <li>Santiago de Compostela, Galicia (Presencial / Remoto)</li>
+          <li>
+            <a href={`mailto:${siteConfig.email}`} class="hover:text-accent print:text-black">
+              {siteConfig.email}
+            </a>
+          </li>
+          <li>
+            <a
+              href={siteConfig.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-accent print:text-black"
+            >
+              github.com/andresgf95
+            </a>
+          </li>
+          <li>
+            <a
+              href={siteConfig.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-accent print:text-black"
+            >
+              linkedin.com/in/andres-gonzalez-fernandez
+            </a>
+          </li>
+        </ul>
+      </header>
+
+      <section aria-labelledby="cv-perfil" class="mt-6">
+        <h2
+          id="cv-perfil"
+          class="font-mono text-xs font-bold tracking-wider text-accent uppercase print:text-black"
+        >
+          Perfil Profesional
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-fg-muted print:text-xs print:text-gray-800">
+          {profileData.valueProposition}
+        </p>
+      </section>
+
+      <section aria-labelledby="cv-capacidades" class="mt-7">
+        <h2
+          id="cv-capacidades"
+          class="font-mono text-xs font-bold tracking-wider text-accent uppercase print:text-black"
+        >
+          Capacidades Técnicas
+        </h2>
+        <div class="mt-3 space-y-3">
+          {technicalSkillDomains.map((domain) => (
+            <div class="cv-avoid-break">
+              <h3 class="text-sm font-semibold text-fg print:text-xs print:text-black">
+                {domain.area}
+              </h3>
+              <p class="mt-0.5 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
+                {domain.competencies.join('. ')}.
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="cv-proyectos" class="mt-7">
+        <h2
+          id="cv-proyectos"
+          class="font-mono text-xs font-bold tracking-wider text-accent uppercase print:text-black"
+        >
+          Proyectos Técnicos y Laboratorio
+        </h2>
+        <div class="mt-3 space-y-3.5">
+          {projects.map((project) => (
+            <div class="cv-avoid-break">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="text-sm font-semibold text-fg print:text-xs print:text-black">
+                  {project.data.title}
+                </h3>
+                <span class="font-mono text-[11px] text-fg-muted print:text-gray-700">
+                  {project.data.stack.join(' · ')}
+                </span>
+              </div>
+              <p class="mt-0.5 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
+                {project.data.solution}
+              </p>
+            </div>
+          ))}
+
+          <div class="cv-avoid-break">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-sm font-semibold text-fg print:text-xs print:text-black">
+                {profileData.homelab.title}
+              </h3>
+              <span class="font-mono text-[11px] text-fg-muted print:text-gray-700">
+                Fedora · Windows 11 Pro · VirtualBox · Debian 13 · Docker
+              </span>
+            </div>
+            <p class="mt-0.5 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
+              Estación dual-boot Fedora Workstation / Windows 11 Pro, virtualización local aislada
+              en VirtualBox (Debian 13 Server, Kali Linux, Windows), contenedores Docker y soporte
+              USB multi-boot de diagnóstico de hardware y rescate.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="cv-experiencia" class="mt-7">
+        <h2
+          id="cv-experiencia"
+          class="font-mono text-xs font-bold tracking-wider text-accent uppercase print:text-black"
+        >
+          Experiencia Profesional
+        </h2>
+        <div class="mt-3 space-y-4">
+          {workExperience.map((item) => (
+            <div class="cv-avoid-break">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="text-sm font-semibold text-fg print:text-xs print:text-black">
+                  {item.role} — {item.organization}
+                </h3>
+                <span class="font-mono text-xs text-fg-muted print:text-[11px] print:text-gray-700">
+                  {item.period}
+                </span>
+              </div>
+              <ul class="mt-1 list-disc space-y-1 pl-4 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
+                {item.highlights.map((highlight) => (
+                  <li>{highlight}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="cv-formacion" class="mt-7">
+        <h2
+          id="cv-formacion"
+          class="font-mono text-xs font-bold tracking-wider text-accent uppercase print:text-black"
+        >
+          Formación Académica y Certificaciones
+        </h2>
+        <div class="mt-3 space-y-3">
+          {educationAndCertifications.map((edu) => (
+            <div class="cv-avoid-break">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="text-sm font-semibold text-fg print:text-xs print:text-black">
+                  {edu.title}
+                </h3>
+                {edu.status && (
+                  <span class="font-mono text-xs text-accent print:text-[11px] print:text-gray-700">
+                    {edu.status}
+                  </span>
+                )}
+              </div>
+              {edu.institution && (
+                <p class="font-mono text-xs text-fg-muted print:text-[11px] print:text-gray-700">
+                  {edu.institution}
+                </p>
+              )}
+              {edu.description && (
+                <p class="mt-0.5 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
+                  {edu.description}
+                </p>
+              )}
+              {edu.completedModules && (
+                <p class="mt-1 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
+                  <strong class="font-semibold text-fg print:text-black">Módulos superados:</strong>{' '}
+                  {edu.completedModules.join(', ')}.
+                </p>
+              )}
+              {edu.currentModules && (
+                <p class="mt-0.5 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
+                  <strong class="font-semibold text-fg print:text-black">Módulos en curso:</strong>{' '}
+                  {edu.currentModules.join(', ')}.
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="cv-idiomas" class="mt-7">
+        <h2
+          id="cv-idiomas"
+          class="font-mono text-xs font-bold tracking-wider text-accent uppercase print:text-black"
+        >
+          Idiomas
+        </h2>
+        <ul class="mt-2 space-y-1 text-xs leading-relaxed text-fg-muted print:text-[11px] print:text-gray-800">
+          {profileData.languages.map((lang) => (
+            <li>
+              <strong class="font-semibold text-fg print:text-black">{lang.language}:</strong>{' '}
+              {lang.level}. {lang.details}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </article>
+  </div>
+</BaseLayout>
+
+<script>
+  const printBtn = document.querySelector<HTMLButtonElement>('[data-print-cv]');
+  printBtn?.addEventListener('click', () => {
+    window.print();
+  });
+</script>
+
+<style>
+  @media print {
+    @page {
+      size: A4;
+      margin: 13mm 14mm;
+    }
+
+    .cv-avoid-break {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }
+</style>
