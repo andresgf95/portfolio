@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-const siteUrl = process.env.SITE_URL ?? 'https://agonzalez.dev';
+const siteUrl = process.env.SITE_URL ?? 'https://andresgf.dev';
 const basePath = process.env.BASE_PATH ?? '/';
 
 export default defineConfig({
