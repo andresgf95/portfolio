@@ -30,7 +30,7 @@ const {
   structuredData,
 } = Astro.props;
 
-const siteBase = Astro.site ?? new URL('https://agonzalez.dev');
+const siteBase = Astro.site ?? new URL('https://andresgf.dev');
 const canonicalUrl = new URL(canonicalPath ?? Astro.url.pathname, siteBase).toString();
 const ogImageUrl = new URL(ogImage, siteBase).toString();
 const ogImageAlt = `${siteConfig.fullName} — ${siteConfig.roleSummary}`;

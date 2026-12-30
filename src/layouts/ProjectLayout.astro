@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import Badge from '../components/ui/Badge.astro';
 import Button from '../components/ui/Button.astro';
 import Card from '../components/ui/Card.astro';
+import LiveDemoSandbox from '../components/ui/LiveDemoSandbox.astro';
 import { siteConfig } from '../data/site';
 import BaseLayout from './BaseLayout.astro';
 
@@ -15,7 +16,8 @@ interface Props {
 const { project, prevProject, nextProject } = Astro.props;
 const { data } = project;
 const canonicalPath = `/proyectos/${project.id}`;
-const siteOrigin = (Astro.site ?? new URL('https://agonzalez.dev')).origin;
+const siteOrigin = (Astro.site ?? new URL('https://andresgf.dev')).origin;
+const publicRepoUrl = data.visibility === 'public' ? data.repoUrl : undefined;
 
 const projectJsonLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
@@ -29,17 +31,21 @@ const projectJsonLd: Record<string, unknown> = {
     name: siteConfig.fullName,
     url: siteOrigin,
   },
-  ...(data.githubUrl ? { codeRepository: data.githubUrl } : {}),
+  ...(publicRepoUrl ? { codeRepository: publicRepoUrl } : {}),
 };
 ---
 
 <BaseLayout
-  title={`${data.title} | Andrés González`}
+  title={`${data.title} — ${data.subtitle} | Andrés González`}
   description={data.description}
   canonicalPath={canonicalPath}
   structuredData={projectJsonLd}
 >
-  <article class="mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16">
+  <article
+    data-project-detail={project.id}
+    data-project-visibility={data.visibility}
+    class="mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16"
+  >
     <nav aria-label="Ruta de navegación" class="mb-8 flex items-center justify-between gap-3">
       <a
         href="/#proyectos"
@@ -60,32 +66,48 @@ const projectJsonLd: Record<string, unknown> = {
           {data.category}
         </Badge>
         <Badge variant="neutral">{data.status}</Badge>
+        {data.valueBadge && data.valueBadge !== data.status && (
+          <Badge variant="signal">{data.valueBadge}</Badge>
+        )}
       </div>
 
       <h1 class="mt-4 font-display text-3xl font-bold tracking-tight text-fg sm:text-4xl">
         {data.title}
       </h1>
+      <p class="mt-1.5 font-mono text-sm font-medium text-accent-cyan">{data.subtitle}</p>
       <p class="mt-3 max-w-3xl text-base leading-relaxed text-fg-muted sm:text-lg">
         {data.description}
       </p>
 
-      {(data.githubUrl || data.liveUrl) && (
+      {(publicRepoUrl || data.liveUrl) && (
         <div class="mt-6 flex flex-wrap gap-3 border-t border-border pt-6">
-          {data.githubUrl && (
-            <Button href={data.githubUrl} variant="secondary" external>
-              <span>Ver perfil y código en GitHub</span>
+          {data.liveUrl && (
+            <Button href={data.liveUrl} variant="primary" external>
+              <span>Abrir aplicación en vivo</span>
               <span aria-hidden="true">↗</span>
             </Button>
           )}
-          {data.liveUrl && (
-            <Button href={data.liveUrl} variant="primary" external>
-              <span>Abrir demostración</span>
+          {publicRepoUrl && (
+            <Button href={publicRepoUrl} variant="secondary" external>
+              <span>Código en GitHub</span>
               <span aria-hidden="true">↗</span>
             </Button>
           )}
         </div>
       )}
     </header>
+
+    {data.liveUrl && (
+      <LiveDemoSandbox
+        title={data.title}
+        subtitle={data.subtitle}
+        slug={project.id}
+        liveUrl={data.liveUrl}
+        embeddable={data.embeddable}
+        screenshot={data.screenshot}
+        valueBadge={data.valueBadge}
+      />
+    )}
 
     <section aria-labelledby="ficha-operativa-heading" class="mt-10">
       <h2

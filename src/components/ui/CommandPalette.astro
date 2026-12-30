@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import { siteConfig } from '../../data/site';
 
 type CommandGroupName = 'Acciones rápidas' | 'Navegación' | 'Proyectos';
@@ -13,6 +14,10 @@ interface CommandEntry {
 }
 
 const orderedGroups: readonly CommandGroupName[] = ['Acciones rápidas', 'Navegación', 'Proyectos'];
+
+const projectEntries = (
+  await getCollection('projects', ({ data }) => data.deploymentStatus !== 'wip')
+).sort((a, b) => a.data.order - b.data.order);
 
 const commands: readonly CommandEntry[] = [
   {
@@ -69,38 +74,14 @@ const commands: readonly CommandEntry[] = [
     action: 'external',
     href: siteConfig.linkedinUrl,
   },
-  {
-    id: 'proj-netwatch',
-    group: 'Proyectos',
-    label: 'Netwatch — Monitorización de Red Local',
-    hint: 'Redes & Web',
-    action: 'navigate',
-    href: '/proyectos/netwatch',
-  },
-  {
-    id: 'proj-halla',
-    group: 'Proyectos',
-    label: 'Halla — Comunidad Web de Intercambio Sostenible',
-    hint: 'Astro · SQL',
-    action: 'navigate',
-    href: '/proyectos/halla',
-  },
-  {
-    id: 'proj-loglens',
-    group: 'Proyectos',
-    label: 'LogLens y Flujos de Automatización',
-    hint: 'Bash · Logs',
-    action: 'navigate',
-    href: '/proyectos/loglens',
-  },
-  {
-    id: 'proj-chrome',
-    group: 'Proyectos',
-    label: 'Extensión en Chrome Web Store (v1.1)',
-    hint: 'Manifest V3',
-    action: 'navigate',
-    href: '/proyectos/chrome-extension',
-  },
+  ...projectEntries.map((project) => ({
+    id: `proj-${project.id}`,
+    group: 'Proyectos' as const,
+    label: `${project.data.title} — ${project.data.subtitle}`,
+    hint: project.data.category,
+    action: 'navigate' as const,
+    href: `/proyectos/${project.id}`,
+  })),
 ];
 
 let globalCmdIndex = 0;

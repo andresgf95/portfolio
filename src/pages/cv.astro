@@ -44,54 +44,67 @@ const cvExperience = [
   },
 ] as const;
 
-const cvProjects = [
+interface CvProjectEntry {
+  readonly name: string;
+  readonly stack: string;
+  readonly summary: string;
+  readonly href?: string;
+}
+
+const cvProjects: readonly CvProjectEntry[] = [
   {
-    name: 'Netwatch',
-    stack: 'JavaScript/TypeScript · Node.js · Shell · Tailwind CSS',
+    name: 'SystemdCraft',
+    stack: 'TypeScript · Linux / systemd · 100% Client-side · MIT',
     summary:
-      'Herramienta visual de sondeo LAN para mapear hosts activos, estado de conectividad, latencias ICMP y puertos básicos.',
+      'Constructor visual en navegador para unidades systemd (.service / .timer), validación de directivas de hardening y exportación para Linux.',
+    href: 'https://andresgf95.github.io/SystemdCraft/',
   },
   {
     name: 'LogLens',
-    stack: 'Bash · Python/Node.js · Regex · Markdown',
+    stack: 'TypeScript · Regex · Parseo .log/.jsonl · MIT',
     summary:
-      'Utilidad de parseo, depuración y filtrado automatizado de registros de sistema por criticidad (INFO, WARN, ERROR).',
+      'Analizador de registros de diagnóstico con filtrado por severidad y Regex, histograma temporal y anonimización local de IPs, rutas y correos.',
+    href: 'https://andresgf95.github.io/loglens/',
   },
   {
-    name: 'Halla',
-    stack: 'Astro · TypeScript · Tailwind CSS · SQL relacional',
+    name: 'Netwatch (Python)',
+    stack: 'Python · Sockets TCP/IP · ICMP · Redes LAN',
     summary:
-      'Plataforma web comunitaria de donación e intercambio local sin fricciones comerciales con arquitectura modular y SQL.',
+      'Sistema en Python para auditoría continua de red local en HomeLab: descubrimiento de hosts, cálculo de latencias e inventario de puertos.',
   },
   {
-    name: 'Extensión en Chrome Web Store (v1.1)',
-    stack: 'JavaScript Vanilla · Manifest V3 · WebExtensions API · HTML/CSS',
+    name: 'Convertit',
+    stack: 'TypeScript · Web APIs Nativas · Canvas/Blob · Local-first',
     summary:
-      'Extensión ligera publicada y validada en tienda oficial con permisos acotados, evolucionada de v1.0 a v1.1 en uso real.',
+      'Conversor local-first de ficheros y activos visuales en cliente sin envío de datos a servidores externos, priorizando privacidad y rapidez.',
+    href: 'https://file-converter-xi.vercel.app',
   },
   {
     name: 'HomeLab Operativo',
     stack: 'Fedora Workstation · Windows 11 Pro · VirtualBox · Debian 13 · Docker',
     summary:
-      'Estación dual-boot, laboratorio aislado en VirtualBox (Debian 13 Server, Kali Linux, Windows), contenedores Docker y USB multi-boot de rescate y diagnóstico de hardware.',
+      'Estación dual-boot Fedora / Windows 11 Pro, entornos virtualizados Debian 13 y Kali en VirtualBox, contenedores Docker y USB multi-boot de rescate.',
   },
-] as const;
+];
 
 const publicPortfolioSite = (() => {
-  if (!Astro.site) return null;
-  const host = Astro.site.hostname.toLowerCase();
+  const effectiveSite = Astro.site ?? new URL('https://andresgf.dev');
+  const host = effectiveSite.hostname.toLowerCase();
   if (
     host === 'localhost' ||
     host === '127.0.0.1' ||
     host.endsWith('.localhost') ||
     host.includes('example')
   ) {
-    return null;
+    return {
+      href: 'https://andresgf.dev/',
+      display: 'andresgf.dev',
+    };
   }
-  const cleanPath = Astro.site.pathname.replace(/\/+$/, '');
+  const cleanPath = effectiveSite.pathname.replace(/\/+$/, '');
   return {
-    href: Astro.site.toString(),
-    display: `${Astro.site.host}${cleanPath}`,
+    href: effectiveSite.toString(),
+    display: `${effectiveSite.host}${cleanPath}`,
   };
 })();
 
@@ -249,7 +262,18 @@ const cvCompetencies = [
             <div class="cv-avoid-break">
               <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 class="cv-item-title font-display text-[0.83rem] font-bold text-fg">
-                  {proj.name}
+                  {proj.href ? (
+                    <a
+                      href={proj.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="cv-link hover:text-accent"
+                    >
+                      {proj.name}
+                    </a>
+                  ) : (
+                    proj.name
+                  )}
                 </h3>
                 <span class="cv-meta font-mono text-[10.5px] text-fg-muted">{proj.stack}</span>
               </div>
@@ -348,7 +372,7 @@ const cvCompetencies = [
   @media print {
     @page {
       size: A4;
-      margin: 11mm;
+      margin: 10mm 11mm;
     }
 
     html,

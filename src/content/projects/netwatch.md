@@ -1,37 +1,43 @@
 ---
-title: 'Netwatch — Monitorización de Red Local'
-description: 'Herramienta visual de sondeo LAN para mapear hosts activos, estado de conectividad, latencias y puertos básicos disponibles.'
-category: 'Redes & Web'
+title: 'Netwatch'
+subtitle: 'Monitorización e Inventario de Red Local en HomeLab'
+description: 'Herramienta en Python para descubrimiento de hosts, medición de latencias ICMP y verificación de sockets de servicio expuestos en red local HomeLab.'
+category: 'Redes · HomeLab'
 filterGroup: 'sistemas-redes'
-status: 'Repositorio público y activo'
+status: 'Python · Entorno local'
 featured: true
-order: 1
-problem: 'En redes locales domésticas y de pequeñas oficinas, la pérdida de visibilidad sobre qué dispositivos están conectados, qué servicios exponen y qué nodos sufren cortes intermitentes genera retrasos en el diagnóstico de soporte.'
-solution: 'Construcción de una herramienta visual orientada a red local que realiza sondeos a la infraestructura LAN, mapea hosts activos y presenta de forma directa e intuitiva el estado de conectividad, latencias y puertos básicos disponibles.'
+order: 3
+visibility: 'private'
+deploymentStatus: 'local'
+embeddable: false
+interactiveWidget: 'netwatch'
+valueBadge: 'Python · Entorno local'
+problem: 'En laboratorios de sistemas y redes locales con múltiples máquinas físicas, VMs y periféricos, carecer de visibilidad inmediata sobre qué nodos responden, con qué latencia y qué puertos exponen retrasa el aislamiento de fallos.'
+solution: 'Utilidad desarrollada en Python para uso interno en el HomeLab que ejecuta sondeos ICMP y comprobaciones de sockets TCP sobre el segmento LAN IPv4, consolidando inventario activo, tiempos de respuesta y estado de servicios críticos.'
 stack:
-  - 'JavaScript / TypeScript'
-  - 'Node.js'
-  - 'Shell scripting'
-  - 'Tailwind CSS'
+  - 'Python'
+  - 'Sockets TCP/IP'
+  - 'ICMP'
+  - 'Monitorización LAN'
+  - 'Linux'
 demonstrates:
-  - 'Comprensión práctica de protocolos de red, direccionamiento IP y puertos de servicio.'
-  - 'Capacidad y proactividad para construir utilidades de software propias orientadas al soporte de infraestructura.'
-  - 'Rigor en la presentación de interfaces claras para la monitorización de datos técnicos.'
-githubUrl: 'https://github.com/andresgf95'
+  - 'Comprensión práctica del modelo TCP/IP, direccionamiento IPv4, diagnóstico ICMP e inspección de puertos de servicio en redes locales.'
+  - 'Iniciativa para desarrollar herramientas propias en Python adaptadas a la topología y necesidades reales del laboratorio personal.'
+  - 'Metodología de diagnóstico de red por descarte empírico entre gateway, estaciones de trabajo, máquinas virtuales e impresoras en red.'
 ---
 
 ## Contexto y Problema Operativo
 
-En entornos de red local domésticos, laboratorios de pruebas y pequeñas oficinas, el diagnóstico inicial ante una caída o degradación de servicio suele verse penalizado por la falta de inventario actualizado en tiempo real. Identificar manualmente desde consola qué hosts responden en el segmento LAN, qué latencias presentan o si un puerto de administración concreto permanece accesible alarga el tiempo de resolución de soporte.
+En un entorno HomeLab compuesto por estación dual-boot, máquinas virtuales aisladas (Debian 13, Kali Linux) y dispositivos de red locales, comprobar nodo a nodo mediante comandos sueltos si un servicio SSH, DNS, HTTP o de impresión (`631/IPP`) está operativo ralentiza las pruebas de configuración y el diagnóstico de cortes o cuellos de botella de latencia.
 
-## Arquitectura y Enfoque Técnico
+## Arquitectura y Decisiones Técnicas
 
-Netwatch aborda esta fricción combinando la ejecución controlada de sondeos de red a nivel de sistema con una capa de presentación web ligera y legible:
+Netwatch se diseñó como una herramienta de ejecución local en Python centrada en precisión diagnóstica sobre el segmento LAN privado:
 
-- **Capa de sondeo y recolección**: Ejecución mediante Node.js y utilidades de Shell scripting para descubrir nodos activos en el rango IPv4 local, medir tiempos de respuesta y comprobar disponibilidad de puertos básicos de servicio.
-- **Normalización tipada**: Procesamiento en TypeScript para estructurar estados de host, marcas temporales y respuestas de conectividad sin ambigüedades.
-- **Interfaz de diagnóstico**: Vista modular maquetada con Tailwind CSS centrada en lectura rápida de estado operativo, priorizando jerarquía visual sobria frente a gráficos ornamentales.
+- **Sondeo ICMP y sockets nativos en Python**: Comprobación controlada de alcanzabilidad y latencia en hosts del rango local, seguida de verificación selectiva de puertos TCP habituales de administración y servicios internos.
+- **Ejecución privada en entorno HomeLab**: Al operar con el inventario real, direcciones internas y topología doméstica del laboratorio, el proyecto se mantiene en repositorio privado y ejecución local sin exposición pública.
+- **Lectura orientada a triaje rápido**: Salida estructurada por nodo (`ONLINE`, alertas de latencia y puertos abiertos) que permite distinguir al instante un fallo de enlace físico frente a un servicio caído en el host destino.
 
-## Valor para Soporte IT y Sistemas
+## Qué Demuestra a Nivel Operativo
 
-Este proyecto refleja la convergencia entre administración de redes locales y desarrollo web: transformar comprobaciones rutinarias de conectividad en un panel claro que acelera el descarte sistemático de incidencias en capa de red.
+Acredita base sólida en redes locales y scripting en Python aplicado a infraestructura real: entender qué ocurre a nivel de paquetes y puertos antes de escalar o reconfigurar un servicio.

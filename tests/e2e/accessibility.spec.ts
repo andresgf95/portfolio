@@ -4,10 +4,12 @@ import { expect, test } from '@playwright/test';
 
 const auditedRoutes = [
   '/',
-  '/proyectos/netwatch',
-  '/proyectos/halla',
+  '/proyectos/systemdcraft',
   '/proyectos/loglens',
-  '/proyectos/chrome-extension',
+  '/proyectos/netwatch',
+  '/proyectos/convertit',
+  '/proyectos/tasora',
+  '/proyectos/cv-builder',
   '/cv',
   '/404',
 ] as const;
@@ -17,7 +19,6 @@ test.describe('WCAG 2.1 AA Accessibility, SEO Metadata, and Performance Budgets'
     test(`passes Axe WCAG 2.1 A/AA audit on ${route} in Light-First default and Dark themes`, async ({
       page,
     }) => {
-      // Even when OS requests dark color-scheme, Light-First v2.1 renders light by default
       await page.emulateMedia({ colorScheme: 'dark' });
       await page.goto(route);
       await expect(page.locator('html')).not.toHaveClass(/dark/);
@@ -37,7 +38,7 @@ test.describe('WCAG 2.1 AA Accessibility, SEO Metadata, and Performance Budgets'
     });
   }
 
-  test('meets < 150 KB Edge transfer budget (RNF-02), keyboard skip-link, and zero-CLS images', async ({
+  test('mounts zero iframes on /, meets < 150 KB Edge transfer budget (RNF-02), keyboard skip-link, and zero-CLS images', async ({
     page,
   }) => {
     const responseTasks: Promise<number>[] = [];
@@ -74,6 +75,9 @@ test.describe('WCAG 2.1 AA Accessibility, SEO Metadata, and Performance Budgets'
     await page.goto('/', { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
 
+    // v2.2 guardrail: strictly 0 iframes on landing page initial load
+    await expect(page.locator('iframe')).toHaveCount(0);
+
     const sizes = await Promise.all(responseTasks);
     const totalEdgeBytes = sizes.reduce((acc, size) => acc + size, 0);
 
@@ -107,7 +111,7 @@ test.describe('WCAG 2.1 AA Accessibility, SEO Metadata, and Performance Budgets'
     await expect(heroImg).toHaveAttribute('fetchpriority', 'high');
   });
 
-  test('enforces semantic SEO, JSON-LD Person schema, and personal privacy rules', async ({
+  test('enforces semantic SEO, JSON-LD Person schema, and personal privacy rules on andresgf.dev', async ({
     page,
   }) => {
     await page.goto('/');
@@ -115,11 +119,11 @@ test.describe('WCAG 2.1 AA Accessibility, SEO Metadata, and Performance Budgets'
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://agonzalez.dev/',
+      'https://andresgf.dev/',
     );
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       'content',
-      'https://agonzalez.dev/og-default.png',
+      'https://andresgf.dev/og-default.png',
     );
 
     const jsonLdRaw = await page.locator('script[type="application/ld+json"]').textContent();

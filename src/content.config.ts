@@ -3,21 +3,66 @@ import { glob } from 'astro/loaders';
 
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
-  schema: z.object({
-    title: z.string().max(70),
-    description: z.string().max(160),
-    category: z.string(),
-    filterGroup: z.enum(['sistemas-redes', 'desarrollo-web', 'automatizacion']),
-    status: z.string(),
-    featured: z.boolean().default(true),
-    order: z.number().int().nonnegative(),
-    problem: z.string(),
-    solution: z.string(),
-    stack: z.array(z.string()).min(1),
-    demonstrates: z.array(z.string()).min(1),
-    githubUrl: z.string().url().optional(),
-    liveUrl: z.string().url().optional(),
-  }),
+  schema: z
+    .object({
+      title: z.string().min(1, 'El título es obligatorio').max(70),
+      subtitle: z.string().min(1, 'El subtítulo técnico es obligatorio').max(110),
+      description: z.string().min(1, 'El resumen técnico es obligatorio').max(160),
+      category: z.string().min(1),
+      filterGroup: z.enum(['sistemas-redes', 'desarrollo-web', 'utilidades-it']),
+      status: z.string().min(1),
+      featured: z.boolean().default(true),
+      order: z.number().int().positive(),
+      visibility: z.enum(['public', 'private']),
+      deploymentStatus: z.enum(['live', 'local', 'wip']),
+      liveUrl: z.string().url().optional(),
+      repoUrl: z.string().url().optional(),
+      embeddable: z.boolean().default(false),
+      interactiveWidget: z.enum(['systemdcraft', 'loglens', 'netwatch', 'none']).default('none'),
+      valueBadge: z.string().optional(),
+      problem: z.string().min(1),
+      solution: z.string().min(1),
+      stack: z.array(z.string()).min(1, 'Debe especificarse al menos una tecnología'),
+      demonstrates: z.array(z.string()).min(1),
+      screenshot: z.string().optional(),
+    })
+    .refine(
+      (data) => {
+        if (data.visibility === 'private' && data.repoUrl) {
+          return false;
+        }
+        return true;
+      },
+      {
+        message:
+          'Inconsistencia de seguridad: Un proyecto con visibility "private" no puede definir una "repoUrl".',
+        path: ['repoUrl'],
+      },
+    )
+    .refine(
+      (data) => {
+        if (data.deploymentStatus === 'live' && !data.liveUrl) {
+          return false;
+        }
+        return true;
+      },
+      {
+        message: 'Un proyecto con deploymentStatus "live" exige una "liveUrl" válida y accesible.',
+        path: ['liveUrl'],
+      },
+    )
+    .refine(
+      (data) => {
+        if (data.embeddable && !data.liveUrl) {
+          return false;
+        }
+        return true;
+      },
+      {
+        message: 'Un proyecto con embeddable "true" requiere una "liveUrl" verificada.',
+        path: ['embeddable'],
+      },
+    ),
 });
 
 export const collections = {
