@@ -6,6 +6,7 @@ const projects = defineCollection({
   schema: z
     .object({
       title: z.string().min(1, 'El título es obligatorio').max(70),
+      slug: z.string().min(1).optional(),
       subtitle: z.string().min(1, 'El subtítulo técnico es obligatorio').max(110),
       description: z.string().min(1, 'El resumen técnico es obligatorio').max(160),
       category: z.string().min(1),
@@ -23,8 +24,18 @@ const projects = defineCollection({
       problem: z.string().min(1),
       solution: z.string().min(1),
       stack: z.array(z.string()).min(1, 'Debe especificarse al menos una tecnología'),
+      badges: z.array(z.string()).default([]),
       demonstrates: z.array(z.string()).min(1),
       screenshot: z.string().optional(),
+      gallery: z
+        .array(
+          z.object({
+            src: z.string(),
+            alt: z.string(),
+            caption: z.string().optional(),
+          }),
+        )
+        .default([]),
     })
     .refine(
       (data) => {

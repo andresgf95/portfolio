@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 
+const publicProjectSlugs = ['systemdcraft', 'loglens', 'contextxray'] as const;
 const privateProjectSlugs = ['netwatch', 'convertit', 'tasora', 'cv-builder'] as const;
 
-test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrails', () => {
+test.describe('Navigation, Native Micro-Tools (v2.3), Galleries, Sandbox & Privacy Guardrails', () => {
   test('loads home page with zero iframes, zero console/page errors, and zero external third-party requests', async ({
     page,
   }) => {
@@ -85,7 +86,7 @@ test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrai
     await expect(page.locator('[data-incident-panel="documentar"]')).toBeVisible();
   });
 
-  test('opens Ctrl+K Command Palette indexing all 6 real projects automatically', async ({
+  test('opens Ctrl+K Command Palette indexing all 7 real projects automatically', async ({
     page,
   }) => {
     await page.goto('/');
@@ -100,7 +101,7 @@ test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrai
     await expect(groupHeadings).toHaveText(['Acciones rápidas', 'Navegación', 'Proyectos']);
 
     const projectItems = page.locator('[data-cmd-group="Proyectos"] [data-cmd-item]');
-    await expect(projectItems).toHaveCount(6);
+    await expect(projectItems).toHaveCount(7);
 
     const input = page.locator('[data-cmd-input]');
     await expect(input).toBeFocused();
@@ -109,6 +110,7 @@ test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrai
       'SystemdCraft',
       'LogLens',
       'Netwatch',
+      'ContextXRay',
       'Convertit',
       'Tasora',
       'CV Builder',
@@ -122,11 +124,11 @@ test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrai
     await expect(dialog).toBeHidden();
   });
 
-  test('filters the 6 real project cards dynamically by technical category', async ({ page }) => {
+  test('filters the 7 real project cards dynamically by technical category', async ({ page }) => {
     await page.goto('/');
 
     const visibleCards = page.locator('[data-project-card]:not([hidden])');
-    await expect(visibleCards).toHaveCount(6);
+    await expect(visibleCards).toHaveCount(7);
 
     const systemsFilter = page.locator('[data-project-filter="sistemas-redes"]');
     await systemsFilter.click();
@@ -141,24 +143,32 @@ test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrai
     const utilsFilter = page.locator('[data-project-filter="utilidades-it"]');
     await utilsFilter.click();
     await expect(utilsFilter).toHaveAttribute('aria-pressed', 'true');
-    await expect(visibleCards).toHaveCount(1);
-    await expect(visibleCards.first()).toContainText('Convertit');
+    await expect(visibleCards).toHaveCount(2);
+    await expect(visibleCards.nth(0)).toContainText('ContextXRay');
+    await expect(visibleCards.nth(1)).toContainText('Convertit');
 
     const allFilter = page.locator('[data-project-filter="all"]');
     await allFilter.click();
-    await expect(visibleCards).toHaveCount(6);
+    await expect(visibleCards).toHaveCount(7);
   });
 
-  test('operates SystemdCraft Mini-Builder, LogLens Anonymizer/Regex Inspector, Netwatch LAN console, Quick-View Drawer, HomeLab Rack, and Experience accordion', async ({
+  test('operates SystemdCraft Mini-Builder (4 presets), LogLens Anonymizer/Regex Inspector, Netwatch LAN console, Quick-View Drawer, HomeLab Rack, and Experience accordion', async ({
     page,
   }) => {
     await page.goto('/');
 
-    // 1. SystemdCraft Mini-Builder: preset switch + hardening switches recalculate score 60/100 -> 95/100 & update [Service]
+    // 1. SystemdCraft Mini-Builder: 4 presets + hardening switches recalculate score 60/100 -> 95/100 & update [Service]
     const sdScore = page.locator('[data-systemd-score]');
     const sdOutput = page.locator('[data-systemd-output]');
+    await expect(page.locator('[data-systemd-preset]')).toHaveCount(4);
     await expect(sdScore).toHaveText('60/100');
     await expect(sdOutput).toContainText('/usr/bin/python3');
+
+    const tmpCleanPreset = page.locator('[data-systemd-preset="tmpclean"]');
+    await tmpCleanPreset.click();
+    await expect(tmpCleanPreset).toHaveAttribute('aria-pressed', 'true');
+    await expect(sdOutput).toContainText('Type=oneshot');
+    await expect(sdOutput).toContainText('/usr/bin/find /var/tmp/app-cache');
 
     const nodePreset = page.locator('[data-systemd-preset="node"]');
     await nodePreset.click();
@@ -201,6 +211,8 @@ test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrai
     await expect(visibleLogLines).toHaveCount(2);
 
     const logSearch = page.locator('[data-loglens-search]');
+    await logSearch.fill('192\\.168\\.1\\.120');
+    await expect(visibleLogLines).toHaveCount(1);
     await logSearch.fill('postfix');
     await expect(visibleLogLines).toHaveCount(1);
     await logSearch.fill('');
@@ -217,10 +229,10 @@ test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrai
     // 4. Quick-View Drawer focus trap & Escape close
     const drawer = page.locator('[data-quickview-dialog]');
     await expect(drawer).toBeHidden();
-    const qvTrigger = page.locator('[data-open-quickview="systemdcraft"]');
+    const qvTrigger = page.locator('[data-open-quickview="contextxray"]');
     await qvTrigger.click();
     await expect(drawer).toBeVisible();
-    await expect(page.locator('[data-quickview-panel="systemdcraft"]')).toBeVisible();
+    await expect(page.locator('[data-quickview-panel="contextxray"]')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(drawer).toBeHidden();
     await expect(qvTrigger).toBeFocused();
@@ -237,7 +249,7 @@ test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrai
     await expect(page.locator('[data-exp-panel="monbus"]')).toBeVisible();
   });
 
-  test('enforces strict repository privacy: no private project exposes github.com links on cards, Quick-View panels, or detail pages, and aligns v2.2 Bento ergonomics', async ({
+  test('enforces strict repository visibility: public projects link to GitHub while private projects expose zero github.com links, and aligns v2.3 2x2 Bento ergonomics', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -246,6 +258,7 @@ test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrai
     // 1. Desktop filter bar stays strictly on a single horizontal row
     const filterBtns = page.locator('[data-project-filter]');
     await expect(filterBtns).toHaveCount(4);
+    await expect(filterBtns.first()).toContainText('(7)');
     const firstFilterBox = await filterBtns.first().boundingBox();
     expect(firstFilterBox).not.toBeNull();
     for (let i = 1; i < 4; i += 1) {
@@ -254,7 +267,7 @@ test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrai
       expect(Math.abs((box?.y ?? 0) - (firstFilterBox?.y ?? 0))).toBeLessThanOrEqual(2);
     }
 
-    // 2. SystemdCraft switches have full title attributes and zero text truncation
+    // 2. SystemdCraft switches & presets have zero text truncation
     const sdToggleButtons = page.locator('[data-systemd-toggle]');
     await expect(sdToggleButtons).toHaveCount(3);
     for (let i = 0; i < 3; i += 1) {
@@ -267,25 +280,41 @@ test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrai
       expect(isTruncated).toBe(false);
     }
 
-    // 3. Convertit, Tasora & CV Builder limit stack chips to 3 and align bottom CTAs
+    // 3. Symmetrical 2x2 showcase block (ContextXRay first, Convertit, Tasora, CV Builder)
+    const showcaseCards = page.locator('[data-showcase-grid] [data-project-card]');
+    await expect(showcaseCards).toHaveCount(4);
+    await expect(showcaseCards.nth(0)).toHaveAttribute('data-project-id', 'contextxray');
+    await expect(showcaseCards.nth(1)).toHaveAttribute('data-project-id', 'convertit');
+    await expect(showcaseCards.nth(2)).toHaveAttribute('data-project-id', 'tasora');
+    await expect(showcaseCards.nth(3)).toHaveAttribute('data-project-id', 'cv-builder');
+
     const showcaseStacks = page.locator('[data-showcase-stack]');
-    await expect(showcaseStacks).toHaveCount(3);
-    for (let i = 0; i < 3; i += 1) {
+    await expect(showcaseStacks).toHaveCount(4);
+    for (let i = 0; i < 4; i += 1) {
       const chipCount = await showcaseStacks.nth(i).locator('li').count();
       expect(chipCount).toBeLessThanOrEqual(3);
     }
 
     const showcaseCtas = page.locator('[data-showcase-ctas]');
-    await expect(showcaseCtas).toHaveCount(3);
-    const firstCtaBox = await showcaseCtas.first().boundingBox();
-    expect(firstCtaBox).not.toBeNull();
-    for (let i = 1; i < 3; i += 1) {
-      const box = await showcaseCtas.nth(i).boundingBox();
-      expect(box).not.toBeNull();
-      expect(Math.abs((box?.y ?? 0) - (firstCtaBox?.y ?? 0))).toBeLessThanOrEqual(2);
+    await expect(showcaseCtas).toHaveCount(4);
+    const row1Left = await showcaseCtas.nth(0).boundingBox();
+    const row1Right = await showcaseCtas.nth(1).boundingBox();
+    const row2Left = await showcaseCtas.nth(2).boundingBox();
+    const row2Right = await showcaseCtas.nth(3).boundingBox();
+    expect(Math.abs((row1Left?.y ?? 0) - (row1Right?.y ?? 0))).toBeLessThanOrEqual(2);
+    expect(Math.abs((row2Left?.y ?? 0) - (row2Right?.y ?? 0))).toBeLessThanOrEqual(2);
+
+    // 4. Public projects (SystemdCraft, LogLens, ContextXRay) DO expose GitHub links
+    const publicCards = page.locator('[data-project-card][data-project-visibility="public"]');
+    await expect(publicCards).toHaveCount(3);
+    for (const slug of publicProjectSlugs) {
+      const card = page.locator(`[data-project-card][data-project-id="${slug}"]`);
+      await expect(card.locator('a[href*="github.com/andresgf95/"]')).toHaveCount(1);
+      const qvPanel = page.locator(`[data-quickview-panel="${slug}"]`);
+      await expect(qvPanel.locator('a[href*="github.com/andresgf95/"]')).toHaveCount(1);
     }
 
-    // 4. Zero github.com links in private project cards, Quick-View panels, and detail pages
+    // 5. Private projects (Netwatch, Convertit, Tasora, CV Builder) expose ZERO github.com links
     const privateCards = page.locator('[data-project-card][data-project-visibility="private"]');
     await expect(privateCards).toHaveCount(4);
     await expect(privateCards.locator('a[href*="github.com"]')).toHaveCount(0);
@@ -296,6 +325,13 @@ test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrai
     await expect(privateQuickPanels).toHaveCount(4);
     await expect(privateQuickPanels.locator('a[href*="github.com"]')).toHaveCount(0);
 
+    for (const slug of publicProjectSlugs) {
+      await page.goto(`/proyectos/${slug}`);
+      const detailArticle = page.locator('[data-project-detail]');
+      await expect(detailArticle).toHaveAttribute('data-project-visibility', 'public');
+      await expect(detailArticle.locator('a[href*="github.com/andresgf95/"]')).toHaveCount(1);
+    }
+
     for (const slug of privateProjectSlugs) {
       await page.goto(`/proyectos/${slug}`);
       const detailArticle = page.locator('[data-project-detail]');
@@ -304,36 +340,121 @@ test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrai
     }
   });
 
-  test('mounts LiveDemoSandbox iframe strictly on click for embeddable projects and renders external launch card when embeddable is false', async ({
+  test('renders ContextXRay detail page, verifies gallery images (naturalWidth > 0), and operates native <dialog> lightbox with Escape and backdrop close', async ({
+    page,
+  }) => {
+    const response = await page.goto('/proyectos/contextxray');
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('h1')).toHaveText('ContextXRay');
+    await expect(page.locator('iframe')).toHaveCount(0);
+
+    const gallerySection = page.locator('[data-project-gallery]');
+    await expect(gallerySection).toBeVisible();
+
+    const galleryImages = gallerySection.locator('[data-gallery-img]');
+    await expect(galleryImages).toHaveCount(4);
+
+    for (let i = 0; i < 4; i += 1) {
+      const img = galleryImages.nth(i);
+      await img.scrollIntoViewIfNeeded();
+      await expect
+        .poll(async () =>
+          img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0),
+        )
+        .toBe(true);
+    }
+
+    const lightboxDialog = gallerySection.locator('[data-gallery-dialog]');
+    await expect(lightboxDialog).toBeHidden();
+
+    const firstTrigger = gallerySection.locator('[data-gallery-open="0"]');
+    await firstTrigger.click();
+    await expect(lightboxDialog).toBeVisible();
+
+    const lightboxImg = lightboxDialog.locator('[data-gallery-lightbox-img]');
+    await expect
+      .poll(async () =>
+        lightboxImg.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0),
+      )
+      .toBe(true);
+    await expect(lightboxDialog.locator('[data-gallery-lightbox-caption]')).toContainText(
+      'presupuesto de contexto',
+    );
+    await expect(lightboxDialog.locator('[data-gallery-counter]')).toHaveText('1 / 4');
+
+    // Keyboard slide navigation (ArrowRight) and Escape close
+    await page.keyboard.press('ArrowRight');
+    await expect(lightboxDialog.locator('[data-gallery-counter]')).toHaveText('2 / 4');
+    await expect(lightboxDialog.locator('[data-gallery-lightbox-caption]')).toContainText(
+      'treemap',
+    );
+
+    await page.keyboard.press('Escape');
+    await expect(lightboxDialog).toBeHidden();
+    await expect(firstTrigger).toBeFocused();
+
+    // Backdrop click outside dialog also closes cleanly
+    await firstTrigger.click();
+    await expect(lightboxDialog).toBeVisible();
+    await page.mouse.click(4, 4);
+    await expect(lightboxDialog).toBeHidden();
+
+    // Single-item gallery (LogLens) spans full width (md:col-span-2 max-w-3xl) with object-contain and non-duplicated MIT header badges
+    await page.goto('/proyectos/loglens');
+    const loglensHeaderBadgesText =
+      (await page.locator('[data-project-header-badges]').textContent()) ?? '';
+    expect(loglensHeaderBadgesText.match(/\bMIT\b/g)?.length ?? 0).toBe(1);
+    expect(loglensHeaderBadgesText).toContain('En producción · Licencia MIT');
+    expect(loglensHeaderBadgesText).toContain('100% local');
+
+    const loglensCard = page.locator('[data-gallery-card]');
+    await expect(loglensCard).toHaveCount(1);
+    await expect(loglensCard).toHaveClass(/md:col-span-2/);
+    await expect(loglensCard).toHaveClass(/max-w-3xl/);
+    await expect(loglensCard.locator('[data-gallery-img]')).toHaveClass(/object-contain/);
+    await expect(loglensCard.locator('figcaption [data-gallery-open="0"]')).toContainText(
+      'Ampliar ↗',
+    );
+
+    await page.goto('/proyectos/systemdcraft');
+    const sdHeaderBadgesText =
+      (await page.locator('[data-project-header-badges]').textContent()) ?? '';
+    expect(sdHeaderBadgesText.match(/\bMIT\b/g)?.length ?? 0).toBe(1);
+    expect(sdHeaderBadgesText).toContain('En producción · Licencia MIT');
+    expect(sdHeaderBadgesText).toContain('100% Client-side');
+  });
+
+  test('mounts LiveDemoSandbox iframe strictly on click for embeddable projects (SystemdCraft & ContextXRay) and renders external launch card when embeddable is false', async ({
     page,
   }) => {
     await page.route('https://andresgf95.github.io/**', async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'text/html; charset=utf-8',
-        body: '<!doctype html><html lang="es"><title>SystemdCraft Mock</title><body>SystemdCraft</body></html>',
+        body: '<!doctype html><html lang="es"><title>Live Sandbox Mock</title><body>Mock App</body></html>',
       });
     });
 
-    // Embeddable project: SystemdCraft
-    await page.goto('/proyectos/systemdcraft');
-    await expect(page.locator('iframe')).toHaveCount(0);
+    for (const slug of ['systemdcraft', 'contextxray'] as const) {
+      await page.goto(`/proyectos/${slug}`);
+      await expect(page.locator('iframe')).toHaveCount(0);
 
-    const mountBtn = page.locator('[data-sandbox-mount]');
-    await expect(mountBtn).toBeVisible();
-    await mountBtn.click();
+      const mountBtn = page.locator('[data-sandbox-mount]');
+      await expect(mountBtn).toBeVisible();
+      await mountBtn.click();
 
-    const iframe = page.locator('iframe');
-    await expect(iframe).toHaveCount(1);
-    await expect(iframe).toHaveAttribute(
-      'sandbox',
-      'allow-scripts allow-same-origin allow-forms allow-downloads',
-    );
-    await expect(iframe).toHaveAttribute('loading', 'lazy');
-    await expect(iframe).toHaveAttribute('referrerpolicy', 'no-referrer');
+      const iframe = page.locator('iframe');
+      await expect(iframe).toHaveCount(1);
+      await expect(iframe).toHaveAttribute(
+        'sandbox',
+        'allow-scripts allow-same-origin allow-forms allow-downloads',
+      );
+      await expect(iframe).toHaveAttribute('loading', 'lazy');
+      await expect(iframe).toHaveAttribute('referrerpolicy', 'no-referrer');
 
-    await page.locator('[data-sandbox-close]').click();
-    await expect(page.locator('iframe')).toHaveCount(0);
+      await page.locator('[data-sandbox-close]').click();
+      await expect(page.locator('iframe')).toHaveCount(0);
+    }
 
     // Non-embeddable project (X-Frame-Options: DENY): Convertit
     await page.goto('/proyectos/convertit');
@@ -342,7 +463,7 @@ test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrai
     await expect(page.locator('[data-sandbox-external]')).toBeVisible();
   });
 
-  test('serves synchronized 1-page ATS /cv route (with SystemdCraft, Netwatch Python, Convertit, andresgf.dev, and no Halla), 1-page A4 PDF (<500 KB), robots.txt, and sitemap', async ({
+  test('serves synchronized 1-page ATS /cv route (with SystemdCraft, LogLens, ContextXRay, Netwatch Python, HomeLab Operativo, and andresgf.dev), 1-page A4 PDF (<500 KB), robots.txt, and sitemap', async ({
     page,
     request,
   }) => {
@@ -354,8 +475,8 @@ test.describe('Navigation, Native Micro-Tools (v2.2), Sandbox & Privacy Guardrai
     expect(cvSheetText).toContain('andresgf.dev');
     expect(cvSheetText).toContain('SystemdCraft');
     expect(cvSheetText).toContain('LogLens');
+    expect(cvSheetText).toContain('ContextXRay');
     expect(cvSheetText).toContain('Netwatch (Python)');
-    expect(cvSheetText).toContain('Convertit');
     expect(cvSheetText).toContain('HomeLab Operativo');
     expect(cvSheetText).not.toContain('Halla');
 

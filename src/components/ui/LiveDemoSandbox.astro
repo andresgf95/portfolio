@@ -1,6 +1,6 @@
 ---
-import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
+import { resolveProjectImage } from '../../utils/projectImages';
 
 interface Props {
   title: string;
@@ -14,14 +14,7 @@ interface Props {
 
 const { title, subtitle, slug, liveUrl, embeddable, screenshot, valueBadge } = Astro.props;
 
-const screenshotModules = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/images/projects/*.webp',
-  { eager: true },
-);
-
-const screenshotKey = screenshot ?? slug;
-const screenshotAsset =
-  screenshotModules[`/src/assets/images/projects/${screenshotKey}.webp`]?.default ?? null;
+const screenshotAsset = resolveProjectImage(screenshot, slug);
 
 const parsedUrl = new URL(liveUrl);
 const originLabel = `${parsedUrl.host}${parsedUrl.pathname.replace(/\/$/, '')}`;

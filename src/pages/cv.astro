@@ -54,30 +54,30 @@ interface CvProjectEntry {
 const cvProjects: readonly CvProjectEntry[] = [
   {
     name: 'SystemdCraft',
-    stack: 'TypeScript · Linux / systemd · 100% Client-side · MIT',
+    stack: 'TypeScript · Linux / systemd · OnCalendar · MIT',
     summary:
-      'Constructor visual en navegador para unidades systemd (.service / .timer), validación de directivas de hardening y exportación para Linux.',
+      'Constructor en navegador de unidades systemd (.service / .timer): 4 recetas listas, pulso de hardening (95/100), OnCalendar y exportación .zip.',
     href: 'https://andresgf95.github.io/SystemdCraft/',
   },
   {
     name: 'LogLens',
-    stack: 'TypeScript · Regex · Parseo .log/.jsonl · MIT',
+    stack: 'TypeScript · Virtualización 100 MB · Regex · MIT',
     summary:
-      'Analizador de registros de diagnóstico con filtrado por severidad y Regex, histograma temporal y anonimización local de IPs, rutas y correos.',
+      'Mesa de trabajo local para logs (nginx, apache, syslog, jsonl) con contadores por severidad, Regex, línea temporal y anonimización en un clic.',
     href: 'https://andresgf95.github.io/loglens/',
+  },
+  {
+    name: 'ContextXRay',
+    stack: 'TypeScript · File System Access API · Tokenización local',
+    summary:
+      'Radiografía local de presupuesto de tokens por archivo para agentes de IA con treemap interactivo y exportación de reglas sin subir código.',
+    href: 'https://andresgf95.github.io/ContextXRay/',
   },
   {
     name: 'Netwatch (Python)',
     stack: 'Python · Sockets TCP/IP · ICMP · Redes LAN',
     summary:
       'Sistema en Python para auditoría continua de red local en HomeLab: descubrimiento de hosts, cálculo de latencias e inventario de puertos.',
-  },
-  {
-    name: 'Convertit',
-    stack: 'TypeScript · Web APIs Nativas · Canvas/Blob · Local-first',
-    summary:
-      'Conversor local-first de ficheros y activos visuales en cliente sin envío de datos a servidores externos, priorizando privacidad y rapidez.',
-    href: 'https://file-converter-xi.vercel.app',
   },
   {
     name: 'HomeLab Operativo',

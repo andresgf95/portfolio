@@ -17,7 +17,7 @@ const orderedGroups: readonly CommandGroupName[] = ['Acciones rápidas', 'Navega
 
 const projectEntries = (
   await getCollection('projects', ({ data }) => data.deploymentStatus !== 'wip')
-).sort((a, b) => a.data.order - b.data.order);
+).sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
 
 const commands: readonly CommandEntry[] = [
   {

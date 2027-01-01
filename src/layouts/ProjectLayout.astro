@@ -4,6 +4,7 @@ import Badge from '../components/ui/Badge.astro';
 import Button from '../components/ui/Button.astro';
 import Card from '../components/ui/Card.astro';
 import LiveDemoSandbox from '../components/ui/LiveDemoSandbox.astro';
+import ProjectGallery from '../components/ui/ProjectGallery.astro';
 import { siteConfig } from '../data/site';
 import BaseLayout from './BaseLayout.astro';
 
@@ -18,6 +19,15 @@ const { data } = project;
 const canonicalPath = `/proyectos/${project.id}`;
 const siteOrigin = (Astro.site ?? new URL('https://andresgf.dev')).origin;
 const publicRepoUrl = data.visibility === 'public' ? data.repoUrl : undefined;
+
+const headerValueBadge = (() => {
+  if (!data.valueBadge || data.valueBadge === data.status) return null;
+  if (/\bMIT\b/i.test(data.status)) {
+    const cleaned = data.valueBadge.replace(/\s*·\s*(?:Licencia\s+)?MIT\b/gi, '').trim();
+    return cleaned.length > 0 ? cleaned : null;
+  }
+  return data.valueBadge;
+})();
 
 const projectJsonLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
@@ -61,14 +71,12 @@ const projectJsonLd: Record<string, unknown> = {
     </nav>
 
     <header class="hw-module hw-corner-frame p-6 sm:p-8">
-      <div class="flex flex-wrap items-center gap-2.5">
+      <div data-project-header-badges class="flex flex-wrap items-center gap-2.5">
         <Badge variant={data.filterGroup === 'sistemas-redes' ? 'electric' : 'signal'}>
           {data.category}
         </Badge>
         <Badge variant="neutral">{data.status}</Badge>
-        {data.valueBadge && data.valueBadge !== data.status && (
-          <Badge variant="signal">{data.valueBadge}</Badge>
-        )}
+        {headerValueBadge && <Badge variant="signal">{headerValueBadge}</Badge>}
       </div>
 
       <h1 class="mt-4 font-display text-3xl font-bold tracking-tight text-fg sm:text-4xl">
@@ -169,6 +177,8 @@ const projectJsonLd: Record<string, unknown> = {
     <div class="case-study-content hw-module mt-10 p-6 sm:p-10">
       <slot />
     </div>
+
+    {data.gallery.length > 0 && <ProjectGallery title={data.title} items={data.gallery} />}
 
     <nav aria-label="Navegación entre casos de estudio" class="mt-10 grid gap-4 sm:grid-cols-2">
       {prevProject ? (

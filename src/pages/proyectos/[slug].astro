@@ -10,7 +10,9 @@ interface Props {
 
 export async function getStaticPaths() {
   const entries = await getCollection('projects');
-  const sorted = [...entries].sort((a, b) => a.data.order - b.data.order);
+  const sorted = [...entries].sort(
+    (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
+  );
 
   return sorted.map((project, index) => ({
     params: { slug: project.id },

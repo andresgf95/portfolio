@@ -1,0 +1,300 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { resolveProjectImage } from '../../utils/projectImages';
+
+interface GalleryInputItem {
+  readonly src: string;
+  readonly alt: string;
+  readonly caption?: string;
+}
+
+interface Props {
+  title: string;
+  items: readonly GalleryInputItem[];
+}
+
+const { title, items } = Astro.props;
+
+const resolvedItems = (
+  await Promise.all(
+    items.map(async (item) => {
+      const asset = resolveProjectImage(item.src);
+      if (!asset) return null;
+      const fullOptimized = await getImage({
+        src: asset,
+        format: 'webp',
+        quality: 88,
+      });
+      return {
+        asset,
+        alt: item.alt,
+        caption: item.caption ?? item.alt,
+        fullSrc: fullOptimized.src,
+        fullWidth: asset.width,
+        fullHeight: asset.height,
+      };
+    }),
+  )
+).filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+
+const isSingleItem = resolvedItems.length === 1;
+---
+
+{resolvedItems.length > 0 && (
+  <section aria-labelledby="project-gallery-heading" data-project-gallery class="mt-10">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2
+        id="project-gallery-heading"
+        class="font-mono text-xs font-medium tracking-wider text-accent uppercase"
+      >
+        Capturas de la interfaz
+      </h2>
+      <span class="font-mono text-[11px] text-fg-muted">
+        {resolvedItems.length} {isSingleItem ? 'vista verificada' : 'vistas verificadas'}
+      </span>
+    </div>
+
+    <div class="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
+      {resolvedItems.map((item, index) => (
+        <figure
+          data-gallery-card
+          class:list={[
+            'hw-module flex flex-col justify-between overflow-hidden',
+            isSingleItem && 'max-w-3xl md:col-span-2',
+          ]}
+        >
+          <div
+            data-gallery-thumb={String(index)}
+            class="group aspect-[16/10] w-full cursor-zoom-in overflow-hidden bg-[#0d0e14]"
+          >
+            <Image
+              src={item.asset}
+              alt={item.alt}
+              width={isSingleItem ? 960 : 780}
+              quality={80}
+              format="webp"
+              loading="lazy"
+              decoding="async"
+              data-gallery-img
+              class="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.01]"
+            />
+          </div>
+
+          <figcaption class="flex items-center justify-between gap-3 border-t border-border bg-surface px-4 py-3 text-xs leading-relaxed text-fg-muted">
+            <div class="flex min-w-0 items-start gap-2.5">
+              <span class="mt-0.5 shrink-0 rounded border border-border bg-surface-muted px-1.5 py-0.2 font-mono text-[10px] font-semibold text-fg">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span>{item.caption}</span>
+            </div>
+
+            <button
+              type="button"
+              data-gallery-open={String(index)}
+              data-full-src={item.fullSrc}
+              data-full-width={String(item.fullWidth)}
+              data-full-height={String(item.fullHeight)}
+              data-full-alt={item.alt}
+              data-full-caption={item.caption}
+              aria-label={`Ampliar captura ${index + 1} de ${resolvedItems.length}: ${item.caption}`}
+              class="btn-tactile inline-flex shrink-0 items-center gap-1 border border-border-strong bg-surface px-2.5 py-1 font-mono text-[11px] font-medium whitespace-nowrap text-fg hover:border-fg"
+            >
+              <span>Ampliar ↗</span>
+            </button>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <dialog
+      data-gallery-dialog
+      aria-label={`Visor de capturas de ${title}`}
+      class="gallery-dialog hw-module m-auto max-h-[92dvh] w-[min(94vw,68rem)] overflow-hidden border-border-strong bg-surface p-0 text-fg shadow-2xl print:hidden"
+    >
+      <div data-gallery-dialog-inner class="flex max-h-[92dvh] flex-col justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-muted/85 px-4 py-3 sm:px-5">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span class="h-2 w-2 shrink-0 rounded-full bg-signal" aria-hidden="true"></span>
+            <span class="truncate font-mono text-xs font-medium text-fg">
+              {title} ·{' '}
+              <span data-gallery-counter class="text-fg-muted">
+                1 / {resolvedItems.length}
+              </span>
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            {resolvedItems.length > 1 && (
+              <div class="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  data-gallery-prev
+                  aria-label="Captura anterior"
+                  class="btn-tactile inline-flex items-center border border-border-strong bg-surface px-2.5 py-1 font-mono text-xs font-medium text-fg hover:border-fg"
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  data-gallery-next
+                  aria-label="Siguiente captura"
+                  class="btn-tactile inline-flex items-center border border-border-strong bg-surface px-2.5 py-1 font-mono text-xs font-medium text-fg hover:border-fg"
+                >
+                  →
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              data-gallery-close
+              aria-label="Cerrar visor de captura"
+              class="btn-tactile inline-flex items-center gap-1.5 border border-border-strong bg-surface px-2.5 py-1 font-mono text-xs font-medium text-fg hover:border-fg"
+            >
+              <span>Cerrar</span>
+              <kbd
+                aria-hidden="true"
+                class="rounded border border-border bg-surface-muted px-1 text-[10px] text-fg-muted"
+              >
+                Esc
+              </kbd>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-y-auto bg-[#0d0e14] p-3 sm:p-5">
+          <div data-gallery-stage class="flex min-h-[16rem] items-center justify-center"></div>
+        </div>
+
+        <div class="border-t border-border bg-surface px-4 py-3 sm:px-5">
+          <p
+            data-gallery-lightbox-caption
+            aria-live="polite"
+            class="text-xs leading-relaxed text-fg-muted sm:text-sm"
+          ></p>
+        </div>
+      </div>
+    </dialog>
+  </section>
+)}
+
+<script>
+  function initProjectGalleries(): void {
+    const galleries = Array.from(document.querySelectorAll<HTMLElement>('[data-project-gallery]'));
+
+    galleries.forEach((root) => {
+      if (root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const dialog = root.querySelector<HTMLDialogElement>('[data-gallery-dialog]');
+      const stage = root.querySelector<HTMLElement>('[data-gallery-stage]');
+      const captionNode = root.querySelector<HTMLElement>('[data-gallery-lightbox-caption]');
+      const counterNode = root.querySelector<HTMLElement>('[data-gallery-counter]');
+      const closeBtn = root.querySelector<HTMLButtonElement>('[data-gallery-close]');
+      const prevBtn = root.querySelector<HTMLButtonElement>('[data-gallery-prev]');
+      const nextBtn = root.querySelector<HTMLButtonElement>('[data-gallery-next]');
+      const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-gallery-open]'));
+      const thumbs = Array.from(root.querySelectorAll<HTMLElement>('[data-gallery-thumb]'));
+
+      if (!dialog || !stage || triggers.length === 0) return;
+
+      let currentIndex = 0;
+      let lastTrigger: HTMLElement | null = null;
+
+      function renderSlide(index: number): void {
+        if (!stage) return;
+        const total = triggers.length;
+        currentIndex = ((index % total) + total) % total;
+        const btn = triggers[currentIndex];
+        if (!btn) return;
+
+        const src = btn.getAttribute('data-full-src') ?? '';
+        const width = btn.getAttribute('data-full-width') ?? '';
+        const height = btn.getAttribute('data-full-height') ?? '';
+        const alt = btn.getAttribute('data-full-alt') ?? '';
+        const caption = btn.getAttribute('data-full-caption') ?? alt;
+
+        const img = document.createElement('img');
+        img.src = src;
+        if (width) img.width = Number(width);
+        if (height) img.height = Number(height);
+        img.alt = alt;
+        img.decoding = 'async';
+        img.setAttribute('data-gallery-lightbox-img', '');
+        img.className =
+          'mx-auto max-h-[68dvh] w-auto max-w-full rounded-[8px] border border-dark-border object-contain';
+
+        stage.replaceChildren(img);
+
+        if (captionNode) {
+          captionNode.textContent = caption;
+        }
+        if (counterNode) {
+          counterNode.textContent = `${currentIndex + 1} / ${total}`;
+        }
+      }
+
+      function openLightbox(index: number, trigger: HTMLElement | null): void {
+        if (!dialog) return;
+        lastTrigger = trigger;
+        renderSlide(index);
+        if (!dialog.open) {
+          dialog.showModal();
+        }
+        closeBtn?.focus();
+      }
+
+      function closeLightbox(): void {
+        if (dialog?.open) {
+          dialog.close();
+        }
+      }
+
+      triggers.forEach((trigger, idx) => {
+        trigger.addEventListener('click', () => {
+          openLightbox(idx, trigger);
+        });
+      });
+
+      thumbs.forEach((thumb, idx) => {
+        thumb.addEventListener('click', () => {
+          openLightbox(idx, triggers[idx] ?? null);
+        });
+      });
+
+      closeBtn?.addEventListener('click', closeLightbox);
+
+      prevBtn?.addEventListener('click', () => {
+        renderSlide(currentIndex - 1);
+      });
+
+      nextBtn?.addEventListener('click', () => {
+        renderSlide(currentIndex + 1);
+      });
+
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) {
+          closeLightbox();
+        }
+      });
+
+      dialog.addEventListener('keydown', (event) => {
+        if (triggers.length <= 1) return;
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          renderSlide(currentIndex - 1);
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          renderSlide(currentIndex + 1);
+        }
+      });
+
+      dialog.addEventListener('close', () => {
+        stage.replaceChildren();
+        lastTrigger?.focus();
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initProjectGalleries);
+</script>

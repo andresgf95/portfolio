@@ -321,9 +321,10 @@
   animation: led-pulse 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
-/* Fondos de modales nativos (Paleta Ctrl+K y Quick-View Drawer) */
+/* Fondos de modales nativos (Paleta Ctrl+K, Quick-View Drawer y Visor de Galería) */
 dialog.cmd-dialog::backdrop,
-dialog.hw-drawer::backdrop {
+dialog.hw-drawer::backdrop,
+dialog.gallery-dialog::backdrop {
   background: rgba(20, 20, 22, 0.64);
   backdrop-filter: blur(4px);
 }

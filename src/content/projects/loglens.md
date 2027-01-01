@@ -1,7 +1,7 @@
 ---
 title: 'LogLens'
-subtitle: 'Analizador Local de Registros con Regex y Anonimización'
-description: 'Analizador visual de logs (.log, .txt, .jsonl) 100% en navegador con filtro por severidad, búsqueda Regex, histograma temporal y anonimización de trazas.'
+subtitle: 'Lee tus logs. No la nube. Mesa de Trabajo Privada para Trazas hasta 100 MB'
+description: 'Mesa de trabajo privada para logs (nginx, apache, syslog, jsonl) virtualizada hasta 100 MB: severidades, Regex, línea temporal y anonimización local.'
 category: 'Sistemas · Diagnóstico'
 filterGroup: 'sistemas-redes'
 status: 'En producción · Licencia MIT'
@@ -14,32 +14,41 @@ repoUrl: 'https://github.com/andresgf95/loglens'
 embeddable: true
 interactiveWidget: 'loglens'
 valueBadge: '100% local · MIT'
-screenshot: 'loglens'
-problem: 'Inspeccionar ficheros de registro extensos durante una incidencia crítica consume minutos valiosos, y pegar trazas sin sanear en tickets o canales externos arriesga filtrar direcciones IP internas, rutas de usuario o correos.'
-solution: 'Analizador interactivo ejecutado al 100% en cliente que procesa archivos .log, .txt y .jsonl en memoria, segmenta eventos por criticidad, filtra por expresiones regulares, dibuja picos de actividad temporal y enmascara datos sensibles antes de compartirlos.'
+screenshot: 'loglens2.webp'
+problem: 'Abrir volcados de registro pesados durante una incidencia crítica bloquea editores convencionales, y subir o pegar trazas sin sanear en herramientas en la nube expone direcciones IP internas, rutas de usuario y correos corporativos.'
+solution: 'Mesa de trabajo privada en navegador bajo el principio "Lee tus logs. No la nube.": ingesta multiformato virtualizada hasta 100 MB con contadores por severidad, búsqueda rápida y Regex, línea temporal interactiva (total vs errores), atajos de teclado, anonimización en un clic y exportación .md / .txt.'
 stack:
   - 'TypeScript'
-  - 'Regex Engine'
-  - 'Parseo .log / .jsonl'
+  - 'Virtualización 100 MB'
+  - 'Regex / JSONL / Syslog'
   - '100% Client-side'
+badges:
+  - '100% local · Hasta 100 MB'
+  - 'Sin telemetría'
+  - 'Licencia MIT'
 demonstrates:
-  - 'Agilidad en triaje y depuración de registros de sistema operativo y servicios de red bajo escenarios de soporte IT.'
-  - 'Conciencia de privacidad operativa y cumplimiento: sanitización automática de IPs privadas, rutas locales y correos electrónicos antes de documentar tickets.'
-  - 'Procesamiento eficiente de texto estructurado y semiestructurado en navegador con código abierto y verificable.'
+  - 'Triaje ágil de incidencias sobre registros reales de infraestructura (nginx, apache, syslog / journalctl, jsonl y texto plano) sin latencia de red.'
+  - 'Rendimiento frontend sobre grandes volúmenes de texto mediante renderizado virtualizado fluido de ficheros de hasta 100 MB directamente en memoria local.'
+  - 'Privacidad operativa por defecto: anonimización determinista en un clic de IPs, rutas y correos antes de exportar informes de incidente en .md o .txt.'
+gallery:
+  - src: 'loglens.webp'
+    alt: 'Pantalla de entrada local-first de LogLens con carga por arrastre y cero subida de datos a servidores externos'
+    caption: 'Pantalla de entrada local-first con carga por arrastre y cero subida de datos'
 ---
 
 ## Contexto y Problema Operativo
 
-Durante la resolución de incidencias en sistemas Linux/Windows o servicios desplegados, localizar la primera anomalía dentro de miles de líneas heterogéneas exige encadenar filtros manuales. Además, cuando es necesario escalar un fragmento de log a otro equipo o adjuntarlo a una base de conocimiento, limpiar manualmente direcciones IP privadas, nombres de usuario en rutas `/home/...` o cuentas de correo es tedioso y propenso a olvidos.
+Durante el diagnóstico de una caída de servicio web o un fallo de autenticación en Linux, los ficheros de traza superan con facilidad decenas de miles de líneas. Inspeccionarlos a ciegas retrasa la localización del primer pico de errores, mientras que recurrir a visores online o pegar extractos crudos en tickets de soporte compromete direcciones IPv4 privadas, rutas `/home/...`, tokens o cuentas de correo internas.
 
 ## Arquitectura y Decisiones Técnicas
 
-LogLens resuelve ambas fricciones con una arquitectura ligera ejecutada íntegramente en la memoria local del navegador:
+Con su rebranding **«Lee tus logs. No la nube.»**, LogLens se consolida como una mesa de trabajo local de alto rendimiento para soporte IT y administración de sistemas:
 
-- **Ingesta multiformato sin subida a servidor**: Lectura directa de ficheros `.log`, `.txt` y `.jsonl` mediante Web File APIs, garantizando que ningún registro de infraestructura salga del equipo de soporte.
-- **Filtrado combinado por severidad y Regex**: Clasificación instantánea de niveles (`ERROR`, `WARN`, `INFO`) combinada con búsqueda libre o mediante expresiones regulares y visualización de distribución temporal.
-- **Motor de anonimización en cliente**: Reglas deterministas de enmascaramiento para direcciones IPv4, rutas de sistema de archivos y correos electrónicos, facilitando la documentación segura de incidencias.
+- **Parseo multiformato y virtualización hasta `100 MB`**: Reconocimiento automático de trazas de `nginx`, `apache`, `syslog / journalctl`, `jsonl` y texto plano con desplazamiento virtualizado para mantener fluidez constante sin subir un solo byte.
+- **Triaje visual por severidad y línea temporal**: Contadores interactivos por criticidad (`FATAL`, `ERROR`, `WARN`, `INFO`, `DEBUG`) sincronizados con un histograma temporal que contrasta volumen total de eventos frente a ráfagas de errores.
+- **Flujo orientado a teclado y Regex**: Búsqueda instantánea y por expresiones regulares accesible mediante atajos directos (`/` y `Cmd/Ctrl + K`) para aislar procesos, códigos HTTP o tiempos de espera en segundos.
+- **Anonimización en un clic y exportación documental**: Enmascaramiento en cliente de direcciones IP, rutas locales y correos electrónicos con descarga limpia de hallazgos en `.md` o `.txt` listos para adjuntar al ticket.
 
 ## Qué Demuestra a Nivel Operativo
 
-Refleja criterio real de soporte y administración de sistemas: priorizar herramientas rápidas, privadas por diseño y orientadas a acortar el tiempo medio de diagnóstico sin comprometer datos sensibles de red.
+Refleja criterio real de operación y soporte de sistemas: combinar rendimiento en navegador sobre archivos pesados con privacidad estricta para acortar el tiempo medio de diagnóstico sin exponer datos sensibles fuera del puesto de trabajo.

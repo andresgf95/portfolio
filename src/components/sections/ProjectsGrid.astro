@@ -1,7 +1,7 @@
 ---
-import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
+import { resolveProjectImage } from '../../utils/projectImages';
 import Badge from '../ui/Badge.astro';
 import QuickViewDrawer from '../ui/QuickViewDrawer.astro';
 
@@ -9,22 +9,14 @@ const allProjects = await getCollection(
   'projects',
   ({ data }) => data.featured && data.deploymentStatus !== 'wip',
 );
-const projects = [...allProjects].sort((a, b) => a.data.order - b.data.order);
+const projects = [...allProjects].sort(
+  (a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id),
+);
 
 const systemdcraft = projects.find((p) => p.id === 'systemdcraft');
 const loglens = projects.find((p) => p.id === 'loglens');
 const netwatch = projects.find((p) => p.id === 'netwatch');
 const showcaseProjects = projects.filter((p) => p.data.interactiveWidget === 'none');
-
-const screenshotModules = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/images/projects/*.webp',
-  { eager: true },
-);
-
-function resolveProjectScreenshot(slug: string, screenshotKey?: string): ImageMetadata | null {
-  const key = screenshotKey ?? slug;
-  return screenshotModules[`/src/assets/images/projects/${key}.webp`]?.default ?? null;
-}
 
 const filterCategories = [
   { id: 'all', label: 'Todos', count: projects.length },
@@ -75,6 +67,16 @@ const systemdPresets = [
     workdir: '/srv/app',
     execStart: '/usr/bin/node /srv/app/worker.mjs',
     restart: 'always',
+  },
+  {
+    id: 'tmpclean',
+    label: 'Limpieza temporal',
+    description: 'Purga programada de cachés y temporales',
+    type: 'oneshot',
+    user: 'maintenance',
+    workdir: '/var/tmp',
+    execStart: '/usr/bin/find /var/tmp/app-cache -type f -mtime +7 -delete',
+    restart: '',
   },
 ] as const;
 
@@ -286,7 +288,7 @@ const netwatchNodes = [
             >
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dark-border pb-2.5">
                 <span class="font-mono text-[11px] font-medium text-dark-ink-secondary">
-                  Mini-Builder · Unidad .service
+                  Mini-Builder · Unidades a medida
                 </span>
                 <div class="inline-flex items-center gap-2 rounded-[6px] border border-dark-border bg-dark-well px-2.5 py-1 font-mono text-[11px]">
                   <span class="text-dark-ink-secondary">Hardening:</span>
@@ -300,11 +302,11 @@ const netwatchNodes = [
                 </div>
               </div>
 
-              <!-- 3 Presets clicables -->
+              <!-- 4 Recetas operativas clicables en rejilla 2x2 sin truncamiento -->
               <div
                 role="group"
                 aria-label="Plantillas de servicio systemd"
-                class="mt-3 grid grid-cols-3 gap-1.5"
+                class="mt-3 grid grid-cols-2 gap-1.5"
               >
                 {systemdPresets.map((preset, idx) => (
                   <button
@@ -518,7 +520,7 @@ const netwatchNodes = [
                   type="search"
                   data-loglens-search
                   autocomplete="off"
-                  placeholder="Filtrar por texto o Regex (ej. sshd, 192\.168, timeout)..."
+                  placeholder="Búsqueda rápida o Regex (nginx, syslog, 192\.168, timeout)..."
                   class="w-full rounded-[7px] border border-dark-border bg-dark-well px-2.5 py-1.5 font-mono text-[11px] text-dark-ink-primary placeholder:text-dark-ink-secondary focus:border-signal focus:outline-none"
                 />
               </div>
@@ -565,7 +567,7 @@ const netwatchNodes = [
                 aria-live="polite"
                 class="mt-2 font-mono text-[10.5px] text-dark-ink-secondary"
               >
-                6 eventos visibles · Modo original sin enmascarar
+                6 eventos visibles · Local-first (0 subidas)
               </p>
             </div>
           </div>
@@ -770,128 +772,151 @@ const netwatchNodes = [
         </article>
       )}
 
-      <!-- FILA DE PRODUCTOS EN PRODUCCIÓN (4+4+4 cols): CONVERTIT, TASORA Y CV BUILDER -->
-      {showcaseProjects.map((project) => {
-        const screenshotAsset = resolveProjectScreenshot(project.id, project.data.screenshot);
-        const liveHost = project.data.liveUrl ? new URL(project.data.liveUrl).host : null;
+      <!-- BLOQUE INFERIOR SIMÉTRICO 2x2: CONTEXTXRAY, CONVERTIT, TASORA Y CV BUILDER -->
+      <div data-showcase-grid class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:col-span-12">
+        {showcaseProjects.map((project) => {
+          const screenshotAsset = resolveProjectImage(project.data.screenshot, project.id);
+          const liveHost = project.data.liveUrl ? new URL(project.data.liveUrl).host : null;
+          const isPublicRepo = Boolean(
+            project.data.visibility === 'public' && project.data.repoUrl,
+          );
 
-        return (
-          <article
-            data-project-card
-            data-project-id={project.id}
-            data-project-visibility={project.data.visibility}
-            data-filter-group={project.data.filterGroup}
-            class="hw-module flex h-full flex-col justify-between p-5 lg:col-span-4"
-          >
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <Badge variant="electric">{project.data.category}</Badge>
-                {project.data.valueBadge && (
-                  <span class="rounded-[5px] border border-accent/35 bg-signal-tint px-2 py-0.5 font-mono text-[10.5px] font-semibold text-accent dark:bg-signal/15">
-                    {project.data.valueBadge}
-                  </span>
-                )}
-              </div>
-
-              <!-- Marco visual WebP optimizado (CLS = 0) con fallback editorial Neo-Hardware -->
-              <div class="mt-3.5 overflow-hidden rounded-[10px] border border-border bg-surface-muted">
-                <div class="flex items-center justify-between border-b border-border bg-surface px-3 py-1.5 font-mono text-[10px] text-fg-muted">
-                  <span class="inline-flex min-w-0 items-center gap-1.5">
-                    <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-led" aria-hidden="true" />
-                    <span class="truncate">{liveHost ?? project.id}</span>
-                  </span>
-                  <span class="shrink-0">Demo pública · Código privado</span>
-                </div>
-
-                {screenshotAsset ? (
-                  <a
-                    href={`/proyectos/${project.id}`}
-                    tabindex="-1"
-                    aria-hidden="true"
-                    class="block aspect-[16/10] overflow-hidden bg-surface-muted"
-                  >
-                    <Image
-                      src={screenshotAsset}
-                      alt={`Captura de interfaz en producción de ${project.data.title}`}
-                      width={560}
-                      quality={68}
-                      format="webp"
-                      loading="lazy"
-                      decoding="async"
-                      class="h-full w-full object-cover object-top transition-transform duration-200 hover:scale-[1.015]"
-                    />
-                  </a>
-                ) : (
-                  <div class="bg-dot-matrix flex aspect-[16/10] flex-col justify-between p-4">
-                    <span class="font-mono text-[10px] tracking-wider text-fg-muted uppercase">
-                      Aplicación desplegada en producción
-                    </span>
-                    <div>
-                      <p class="font-display text-base font-bold text-fg">{project.data.title}</p>
-                      <p class="mt-0.5 font-mono text-[11px] text-fg-muted">
-                        {project.data.subtitle}
-                      </p>
-                    </div>
+          return (
+            <article
+              data-project-card
+              data-project-id={project.id}
+              data-project-visibility={project.data.visibility}
+              data-filter-group={project.data.filterGroup}
+              class="hw-module flex h-full flex-col justify-between p-5"
+            >
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <Badge variant={isPublicRepo ? 'signal' : 'electric'}>
+                      {project.data.category}
+                    </Badge>
+                    {project.data.valueBadge && (
+                      <span class="rounded-[5px] border border-accent/35 bg-signal-tint px-2 py-0.5 font-mono text-[10.5px] font-semibold text-accent dark:bg-signal/15">
+                        {project.data.valueBadge}
+                      </span>
+                    )}
                   </div>
-                )}
-              </div>
-
-              <h3 class="mt-3.5 font-display text-lg font-bold text-fg sm:text-xl">
-                <a href={`/proyectos/${project.id}`} class="transition-colors hover:text-accent">
-                  {project.data.title}
-                </a>
-              </h3>
-              <p class="mt-1 min-h-[2.75rem] line-clamp-2 text-sm leading-relaxed text-fg-muted">
-                {project.data.description}
-              </p>
-            </div>
-
-            <div class="mt-4 border-t border-border pt-3.5">
-              <ul
-                data-showcase-stack
-                aria-label={`Stack de ${project.data.title}`}
-                class="flex flex-wrap gap-1.5"
-              >
-                {project.data.stack.slice(0, 3).map((tech) => (
-                  <li class="rounded-[6px] border border-border bg-surface-muted/80 px-2 py-0.5 font-mono text-[10.5px] font-medium whitespace-nowrap text-fg">
-                    {tech}
-                  </li>
-                ))}
-              </ul>
-
-              <div data-showcase-ctas class="mt-3.5 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  {project.data.liveUrl && (
+                  {isPublicRepo && project.data.repoUrl && (
                     <a
-                      href={project.data.liveUrl}
+                      href={project.data.repoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="btn-tactile-signal inline-flex items-center gap-1 px-3 py-1.5 font-mono text-xs font-semibold whitespace-nowrap"
+                      class="font-mono text-xs font-medium text-fg-muted transition-colors hover:text-fg"
                     >
-                      <span>Abrir app ↗</span>
+                      Código en GitHub ↗
                     </a>
                   )}
-                  <a
-                    href={`/proyectos/${project.id}`}
-                    aria-label={`Detalle técnico de ${project.data.title}`}
-                    class="btn-tactile inline-flex items-center gap-1 border border-border-strong bg-surface px-2.5 py-1.5 font-mono text-xs font-medium whitespace-nowrap text-fg hover:border-fg"
-                  >
-                    <span>Detalle</span>
-                    <span aria-hidden="true">→</span>
-                  </a>
                 </div>
-                <button
-                  type="button"
-                  data-open-quickview={project.id}
-                  class="inline-flex shrink-0 items-center px-1.5 py-1.5 font-mono text-[11px] font-medium whitespace-nowrap text-fg-muted transition-colors hover:text-fg"
-                >
-                  <span>Vista rápida</span>
-                </button>
+
+                <!-- Marco visual WebP optimizado (CLS = 0) con fallback editorial Neo-Hardware -->
+                <div class="mt-3.5 overflow-hidden rounded-[10px] border border-border bg-surface-muted">
+                  <div class="flex items-center justify-between border-b border-border bg-surface px-3 py-1.5 font-mono text-[10px] text-fg-muted">
+                    <span class="inline-flex min-w-0 items-center gap-1.5">
+                      <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-led" aria-hidden="true" />
+                      <span class="truncate">{liveHost ?? project.id}</span>
+                    </span>
+                    <span class="shrink-0">
+                      {isPublicRepo
+                        ? 'Producción · Código abierto'
+                        : 'Demo pública · Código privado'}
+                    </span>
+                  </div>
+
+                  {screenshotAsset ? (
+                    <a
+                      href={`/proyectos/${project.id}`}
+                      tabindex="-1"
+                      aria-hidden="true"
+                      class="block aspect-[16/10] overflow-hidden bg-surface-muted"
+                    >
+                      <Image
+                        src={screenshotAsset}
+                        alt={`Captura de interfaz en producción de ${project.data.title}`}
+                        width={640}
+                        quality={70}
+                        format="webp"
+                        loading="lazy"
+                        decoding="async"
+                        class="h-full w-full object-cover object-top transition-transform duration-200 hover:scale-[1.015]"
+                      />
+                    </a>
+                  ) : (
+                    <div class="bg-dot-matrix flex aspect-[16/10] flex-col justify-between p-4">
+                      <span class="font-mono text-[10px] tracking-wider text-fg-muted uppercase">
+                        Aplicación desplegada en producción
+                      </span>
+                      <div>
+                        <p class="font-display text-base font-bold text-fg">{project.data.title}</p>
+                        <p class="mt-0.5 font-mono text-[11px] text-fg-muted">
+                          {project.data.subtitle}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <h3 class="mt-3.5 font-display text-lg font-bold text-fg sm:text-xl">
+                  <a href={`/proyectos/${project.id}`} class="transition-colors hover:text-accent">
+                    {project.data.title}
+                  </a>
+                </h3>
+                <p class="mt-1 min-h-[2.75rem] line-clamp-2 text-sm leading-relaxed text-fg-muted">
+                  {project.data.description}
+                </p>
               </div>
-            </div>
-          </article>
-        );
-      })}
+
+              <div class="mt-4 border-t border-border pt-3.5">
+                <ul
+                  data-showcase-stack
+                  aria-label={`Stack de ${project.data.title}`}
+                  class="flex flex-wrap gap-1.5"
+                >
+                  {project.data.stack.slice(0, 3).map((tech) => (
+                    <li class="rounded-[6px] border border-border bg-surface-muted/80 px-2 py-0.5 font-mono text-[10.5px] font-medium whitespace-nowrap text-fg">
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
+
+                <div data-showcase-ctas class="mt-3.5 flex items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    {project.data.liveUrl && (
+                      <a
+                        href={project.data.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn-tactile-signal inline-flex items-center gap-1 px-3 py-1.5 font-mono text-xs font-semibold whitespace-nowrap"
+                      >
+                        <span>Abrir app ↗</span>
+                      </a>
+                    )}
+                    <a
+                      href={`/proyectos/${project.id}`}
+                      aria-label={`Detalle técnico de ${project.data.title}`}
+                      class="btn-tactile inline-flex items-center gap-1 border border-border-strong bg-surface px-2.5 py-1.5 font-mono text-xs font-medium whitespace-nowrap text-fg hover:border-fg"
+                    >
+                      <span>Detalle</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                  <button
+                    type="button"
+                    data-open-quickview={project.id}
+                    class="inline-flex shrink-0 items-center px-1.5 py-1.5 font-mono text-[11px] font-medium whitespace-nowrap text-fg-muted transition-colors hover:text-fg"
+                  >
+                    <span>Vista rápida</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
     </div>
   </div>
 
@@ -906,6 +931,7 @@ const netwatchNodes = [
       document.querySelectorAll<HTMLButtonElement>('[data-project-filter]'),
     );
     const projectCards = Array.from(document.querySelectorAll<HTMLElement>('[data-project-card]'));
+    const showcaseGrid = document.querySelector<HTMLElement>('[data-showcase-grid]');
     const statusRegion = document.querySelector<HTMLElement>('[data-project-filter-status]');
 
     const activeFilterClasses = ['border-border-strong', 'bg-surface', 'text-fg', 'shadow-2xs'];
@@ -921,6 +947,14 @@ const netwatchNodes = [
         card.classList.toggle('hidden', !matches);
         if (matches) visibleCount += 1;
       });
+
+      if (showcaseGrid) {
+        const hasVisibleShowcase = Array.from(
+          showcaseGrid.querySelectorAll<HTMLElement>('[data-project-card]'),
+        ).some((card) => !card.hidden);
+        showcaseGrid.hidden = !hasVisibleShowcase;
+        showcaseGrid.classList.toggle('hidden', !hasVisibleShowcase);
+      }
 
       filterButtons.forEach((button) => {
         const isSelected = button.getAttribute('data-project-filter') === selectedGroup;
@@ -1131,9 +1165,7 @@ const netwatchNodes = [
       }
 
       if (logStatus) {
-        const modeLabel = isAnon
-          ? 'IPs, rutas y correos anonimizados'
-          : 'Modo original sin enmascarar';
+        const modeLabel = isAnon ? 'IPs, rutas y correos anonimizados' : 'Local-first (0 subidas)';
         logStatus.textContent = `${visibleCount} ${visibleCount === 1 ? 'evento visible' : 'eventos visibles'} · ${modeLabel}`;
       }
     }

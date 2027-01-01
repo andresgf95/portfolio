@@ -7,6 +7,7 @@ const auditedRoutes = [
   '/proyectos/systemdcraft',
   '/proyectos/loglens',
   '/proyectos/netwatch',
+  '/proyectos/contextxray',
   '/proyectos/convertit',
   '/proyectos/tasora',
   '/proyectos/cv-builder',

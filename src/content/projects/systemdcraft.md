@@ -1,7 +1,7 @@
 ---
 title: 'SystemdCraft'
-subtitle: 'Constructor Visual y Endurecimiento de Unidades systemd'
-description: 'Constructor en navegador para unidades systemd (.service y .timer) con validación de calendarios, directivas de hardening y exportación lista para Linux.'
+subtitle: 'Unidades a medida. Cero adivinanzas. Constructor Visual y Hardening systemd'
+description: 'Unidades systemd a medida sin adivinanzas: 4 recetas listas, pulso de hardening (95/100), horarios OnCalendar con 5 ejecuciones y descarga .zip local.'
 category: 'Sistemas · Linux'
 filterGroup: 'sistemas-redes'
 status: 'En producción · Licencia MIT'
@@ -14,32 +14,47 @@ repoUrl: 'https://github.com/andresgf95/SystemdCraft'
 embeddable: true
 interactiveWidget: 'systemdcraft'
 valueBadge: '100% Client-side · MIT'
-screenshot: 'systemdcraft'
-problem: 'Redactar a mano unidades systemd (.service y .timer) y recordar las directivas de aislamiento y endurecimiento introduce errores de sintaxis, permisos excesivos y fallos silenciosos en despliegues sobre servidores Linux.'
-solution: 'Aplicación web 100% client-side en TypeScript que guía la construcción de servicios y temporizadores systemd con plantillas operativas, validación de expresiones OnCalendar, evaluación interactiva de hardening y descarga inmediata de archivos listos para /etc/systemd/system/.'
+screenshot: 'systemdcraft.webp'
+problem: 'Redactar a mano unidades systemd (.service y .timer), calcular expresiones OnCalendar sin probarlas y recordar cada directiva de aislamiento provoca errores de sintaxis, permisos excesivos y fallos silenciosos al desplegar servicios en Linux.'
+solution: 'Constructor visual 100% en navegador y sin telemetría bajo la premisa "Unidades a medida. Cero adivinanzas.": ofrece 4 recetas operativas listas, pulso de unidad con puntuación de endurecimiento hasta 95/100, planificador OnCalendar con las próximas 5 ejecuciones en Europe/Madrid, enlace compartible y descarga directa en .zip.'
 stack:
   - 'TypeScript'
   - 'Linux / systemd'
-  - 'HTML5 / CSS3'
+  - 'OnCalendar / Hardening'
   - '100% Client-side'
+badges:
+  - '100% en navegador'
+  - 'Sin telemetría'
+  - 'Licencia MIT'
 demonstrates:
-  - 'Conocimiento práctico de administración de servicios en Linux, ciclo de arranque de unidades systemd y aislamiento de procesos.'
-  - 'Aplicación de directivas reales de seguridad defensiva (NoNewPrivileges, PrivateTmp, ProtectSystem=strict) orientadas a mínimo privilegio.'
-  - 'Desarrollo de herramientas técnicas ligeras sin backend que resuelven tareas reales de sistemas sin exponer configuraciones a terceros.'
+  - 'Administración práctica de servicios y temporizadores en Linux: ciclo de vida de unidades .service y .timer, políticas de reinicio y límites de memoria (MemoryMax).'
+  - 'Aplicación verificable de seguridad defensiva y mínimo privilegio mediante directivas de sandboxing (NoNewPrivileges, PrivateTmp, ProtectSystem, ProtectHome) evaluadas en tiempo real (95/100).'
+  - 'Ingeniería de utilidades IT sin backend: cálculo horario en zona Europe/Madrid, estado codificado en URL compartible y empaquetado local en .zip listo para /etc/systemd/system/.'
+gallery:
+  - src: 'systemdcraft2.webp'
+    alt: 'Configuración de unidad .service en SystemdCraft y salida lista para copiar o descargar en paquete .zip'
+    caption: 'Configuración de unidad .service y salida lista para copiar o descargar en .zip'
+  - src: 'systemdcraft3.webp'
+    alt: 'Planificador OnCalendar en SystemdCraft con atajos horarios y cálculo de las próximas 5 ejecuciones'
+    caption: 'Planificador OnCalendar con atajos y cálculo de las próximas 5 ejecuciones'
+  - src: 'systemdcraft4.webp'
+    alt: 'Panel de endurecimiento en SystemdCraft con NoNewPrivileges, PrivateTmp, ProtectSystem, ProtectHome, MemoryMax y puntuación 95/100'
+    caption: 'Panel de endurecimiento (NoNewPrivileges, PrivateTmp, ProtectSystem, ProtectHome y MemoryMax) con puntuación 95/100'
 ---
 
 ## Contexto y Problema Operativo
 
-En la administración diaria de estaciones de trabajo y servidores Linux, automatizar scripts de respaldo, demonios en Python o servicios Node.js mediante `systemd` suele hacerse copiando plantillas antiguas sin revisar sus permisos. Omitir directivas de aislamiento deja procesos corriendo con acceso innecesario al sistema de ficheros, mientras que un error menor en expresiones `OnCalendar` o rutas `ExecStart` provoca fallos al recargar el demonio con `systemctl daemon-reload`.
+En la administración diaria de estaciones de trabajo y servidores Linux, automatizar scripts en Python, respaldos con `rsync`, workers en Node.js o tareas periódicas de mantenimiento suele resolverse reciclando plantillas antiguas. Omitir directivas de sandboxing deja procesos expuestos con permisos innecesarios sobre el sistema de ficheros, mientras que una expresión `OnCalendar` mal ajustada impide saber con certeza cuándo volverá a dispararse un `.timer` tras ejecutar `systemctl daemon-reload`.
 
 ## Arquitectura y Decisiones Técnicas
 
-SystemdCraft traslada la redacción y verificación de unidades a una interfaz determinista ejecutada íntegramente en el navegador del administrador:
+Tras su evolución bajo el lema **«Unidades a medida. Cero adivinanzas.»**, SystemdCraft reúne diseño de unidades, planificación horaria y auditoría de aislamiento en una sola estación ejecutada al 100 % en el navegador:
 
-- **Generación tipada de unidades `.service` y `.timer`**: Motor en TypeScript que ensambla bloques `[Unit]`, `[Service]` y `[Install]` respetando dependencias de red (`network-online.target`), políticas de reinicio y códigos de salida.
-- **Evaluación de endurecimiento (_hardening_) en vivo**: Conmutadores para directivas de sandboxing de systemd (`NoNewPrivileges=true`, `PrivateTmp=true`, `ProtectSystem=strict`, `ProtectHome=true`) con cálculo inmediato del nivel de aislamiento.
-- **Ejecución local sin telemetría**: Cero llamadas a servidores externos; las rutas internas, usuarios de sistema y variables operativas nunca abandonan la sesión local del navegador.
+- **4 recetas operativas listas para producción**: Plantillas preconfiguradas para _Script Python_, _Copia rsync_, _Worker Node.js_ y _Limpieza temporal_, generando bloques `[Unit]`, `[Service]` e `[Install]` limpios y coherentes.
+- **Pulso de unidad y puntuación de endurecimiento (`95/100`)**: Panel interactivo de seguridad que evalúa el impacto de `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem`, `ProtectHome` y límites de recursos como `MemoryMax`.
+- **Constructor `OnCalendar` con previsualización real**: Selector de cadencias y atajos que calcula y muestra al instante las **próximas 5 ejecuciones** en zona horaria `Europe/Madrid` antes de exportar el par `.service` + `.timer`.
+- **Exportación `.zip` y enlace compartible sin telemetría**: Descarga empaquetada lista para desplegar o compartición de configuraciones mediante estado en URL, sin enviar rutas ni usuarios internos a ningún servidor externo.
 
 ## Qué Demuestra a Nivel Operativo
 
-Une administración de sistemas Linux con ingeniería frontend limpia: convierte conocimiento de operación en consola y seguridad de procesos en una utilidad auditable bajo licencia MIT lista para uso diario en entornos IT.
+Une criterio real de administración Linux y seguridad de procesos con desarrollo frontend sobrio en TypeScript: transformar tareas propensas a error humano en consola en una herramienta abierta bajo licencia MIT, auditable y privada por diseño.
